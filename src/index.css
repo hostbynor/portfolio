@@ -1,0 +1,349 @@
+@import "tailwindcss";
+
+:root {
+  --noir: #0b0b0c;
+  --than: #1b1b1e;
+  --chi: #55575a;
+  --bac: #a7aba6;
+  --nga: #e9e7e0;
+  --nga-paper: #f4f3ee;
+  --rec: #e5372b;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-osd: "VT323", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-nor: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--noir);
+    color: var(--nga);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    line-height: 1.65;
+    scroll-behavior: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--noir);
+    color: var(--nga);
+    overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  .nor-no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .nor-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--rec);
+    outline-offset: 3px;
+  }
+}
+
+.font-serif-nor {
+  font-family: var(--font-serif);
+}
+
+.font-sans-nor {
+  font-family: var(--font-sans);
+}
+
+.font-osd-nor {
+  font-family: var(--font-osd);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature blinking cursor & REC dot */
+@keyframes nor-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.nor-blink {
+  animation: nor-blink 1.4s steps(1) infinite;
+}
+
+.nor-cursor-blink {
+  animation: nor-blink 1.1s steps(1) infinite;
+}
+
+@keyframes nor-spin-y2k {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nor-spin-y2k {
+  animation: nor-spin-y2k 1.35s linear infinite;
+  will-change: transform;
+}
+
+/* CRT slit-open dialog entrance */
+@keyframes nor-menu-in {
+  from {
+    opacity: 0;
+    clip-path: inset(49% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+.nor-dialog[open] {
+  animation: nor-menu-in 480ms var(--ease-nor) both;
+}
+
+.nor-dialog::backdrop {
+  background: rgba(11, 11, 12, 0.82);
+}
+
+/* Subtle CRT scanline layer with GPU-composited vertical drift + analog flicker strictly for dark brand specimens */
+@keyframes nor-crt-scan-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 24px, 0);
+  }
+}
+
+@keyframes nor-crt-flicker {
+  0%,
+  18%,
+  22%,
+  53%,
+  57%,
+  82%,
+  86%,
+  100% {
+    opacity: 0.92;
+  }
+  19.4% {
+    opacity: 0.58;
+  }
+  20.7% {
+    opacity: 1;
+  }
+  54.1% {
+    opacity: 0.54;
+  }
+  55.3% {
+    opacity: 0.98;
+  }
+  56.2% {
+    opacity: 0.7;
+  }
+  83.3% {
+    opacity: 0.64;
+  }
+  84.7% {
+    opacity: 1;
+  }
+}
+
+.nor-crt-card {
+  position: relative;
+  overflow: hidden;
+  contain: paint;
+  container-type: inline-size;
+}
+
+.nor-crt-card::after {
+  content: "";
+  position: absolute;
+  inset: -24px 0 0 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(136, 136, 136, 0.13) 0 1px,
+    transparent 1px 3px
+  );
+  background-size: 100% 6px;
+  will-change: opacity, transform;
+  animation:
+    nor-crt-scan-drift 4.5s linear infinite,
+    nor-crt-flicker 7.3s linear infinite;
+}
+
+.nor-crt-card.nor-crt-clean::after {
+  display: none;
+}
+
+/* Scroll scene layout */
+.nor-scene {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+#s0.nor-scene {
+  align-items: flex-end;
+}
+
+.nor-scene-tall {
+  min-height: 145svh;
+  align-items: flex-start;
+}
+
+.nor-scene-tall > .nor-scene-wrap {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.nor-scene-wrap {
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 768px) {
+  #s3.nor-scene-tall > .nor-scene-wrap {
+    align-items: flex-end;
+  }
+}
+
+@media (max-width: 767px) {
+  .nor-scene,
+  .nor-scene-tall > .nor-scene-wrap {
+    align-items: flex-end;
+  }
+
+  #s7.nor-scene-tall > .nor-scene-wrap {
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nor-blink,
+  .nor-cursor-blink,
+  .nor-spin-y2k,
+  .nor-dialog[open],
+  .nor-crt-card::after {
+    animation: none;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 14mm;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0b0b0c !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* When CV preview modal is open, hide all underlying 3D/archive siblings so only the CV prints */
+  [data-cv-open="true"] {
+    min-height: 0 !important;
+    height: auto !important;
+    background: #ffffff !important;
+    color: #0b0b0c !important;
+  }
+
+  [data-cv-open="true"] > :not(.nor-cv-print-root) {
+    display: none !important;
+  }
+
+  /* Convert fixed modal overlay into static flowing document so browsers paginate every section cleanly */
+  .nor-cv-print-root {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .nor-cv-print-sheet {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .nor-cv-print-body {
+    padding: 0 !important;
+  }
+
+  .nor-cv-print-two-col {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 20px !important;
+  }
+
+  .nor-cv-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

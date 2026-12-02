@@ -1,0 +1,458 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Nor Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Be+Vietnam+Pro:wght@300;400;500&family=VT323&display=swap">
+<style>
+/* Một thế giới thị giác duy nhất: câu chuyện tự đi từ tối sang sáng. Layout: sân khấu dính + 7 cảnh, sau đó là sổ nhận diện */
+:root{--noir:#0B0B0C;--than:#1B1B1E;--bac:#A7ABA6;--chi:#55575A;--nga:#E9E7E0;--rec:#E5372B;
+--serif:'Newsreader',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,sans-serif;--osd:'VT323',ui-monospace,monospace}
+body{background:var(--noir);color:var(--nga);font:300 16px/1.65 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--rec);outline-offset:3px}
+.wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+#story{position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;margin-bottom:-100vh;margin-bottom:-100svh}
+#gl{width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;font:20px/1 var(--osd);letter-spacing:.06em;color:var(--nga)}
+.hud span,.hud button{position:absolute}
+.hud .tl{top:18px;left:20px}.hud .tr{top:18px;right:20px}.hud .bl{bottom:18px;left:20px}
+.hud button{right:20px;bottom:12px;pointer-events:auto;font:inherit;color:inherit;background:none;border:1px solid currentColor;padding:6px 10px;cursor:pointer}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--rec);margin-right:.4em;animation:blink 1.4s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.lit .hud{color:var(--noir)}
+.scene{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;align-items:center;pointer-events:none}
+.scene.tall{min-height:150vh;align-items:flex-start}
+.scene.tall>.wrap{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
+.scene>.wrap{width:100%;box-sizing:border-box}
+.copy{max-width:420px;display:grid;gap:16px;pointer-events:auto;margin-left:3vw}
+.copy h1,.copy h2{font-size:clamp(34px,4.6vw,60px)}
+.k{font:20px/1 var(--osd);color:var(--bac);letter-spacing:.08em}
+.todo{border:1px dashed currentColor;padding:1px 6px;font:18px/1.3 var(--osd);opacity:.75}
+ul.plain{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.plain li{border-top:1px solid #ffffff26;padding-top:10px}
+#s0{align-items:flex-end}
+#s0 .copy{margin:0 auto 12vh;text-align:center;justify-items:center}
+#s0 h1{font-size:clamp(24px,3vw,36px)}
+#s6{justify-content:center;color:var(--noir)}
+#s6 .copy{margin:0 auto;text-align:center;justify-items:center;max-width:620px;padding-top:24vh}
+#s6 .k{color:var(--chi)}
+.fallback-word{display:none;font:300 28vw/1 var(--serif)}
+.nogl #stage canvas{display:none}.nogl .fallback-word{display:block}.nogl #s6{background:var(--nga)}
+@media(max-width:760px){.hud .bl{display:none}.scene.tall{align-items:flex-start}.scene,.scene.tall>.wrap{align-items:flex-end}.copy{margin:0 0 70px;background:#0B0B0Cd9;padding:16px;box-sizing:border-box}
+#s0 .copy{margin-bottom:80px;background:none}#s6 .copy{background:none;margin:0 auto 60px}}
+/* menu */
+#openmenu{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px)}
+#openmenu,#closemenu{font:20px/1 var(--osd);letter-spacing:.06em;background:var(--noir);color:var(--nga);border:1px solid var(--bac);padding:8px 12px;cursor:pointer}
+#menu{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:0;background:var(--noir);color:var(--nga);overflow:auto}
+#menu[open]{animation:menuin .48s cubic-bezier(.7,0,.2,1)}
+@keyframes menuin{from{opacity:0;clip-path:inset(49% 0)}to{opacity:1;clip-path:inset(0)}}
+.mwrap{max-width:860px;margin:0 auto;box-sizing:border-box;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:calc(env(safe-area-inset-top,0px) + 20px) 48px;display:grid;gap:28px}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-size:40px}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:4px 24px;border-bottom:1px solid #ffffff33}
+[role=tab]{font:300 clamp(22px,4vw,32px)/1.2 var(--serif);background:none;border:0;border-bottom:2px solid transparent;color:var(--bac);padding:8px 0;cursor:pointer}
+[role=tab][aria-selected=true]{color:var(--nga);border-bottom-color:var(--rec)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;border-bottom:1px solid #ffffff26;padding:16px 0}
+.rows span,.rows button{font:300 24px/1.3 var(--serif);overflow-wrap:anywhere}
+.rows small{font:19px/1.2 var(--osd);color:var(--bac);overflow-wrap:anywhere}
+.rows button{background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;width:100%}
+.note{font-size:14px;color:var(--bac);margin-top:16px}
+@media(prefers-reduced-motion:reduce){#menu[open],.dot,.logo b{animation:none}}
+/* sổ nhận diện */
+#book{background:var(--nga);color:var(--noir);padding-block:96px;position:relative;z-index:2}
+#book .wrap{max-width:1040px;margin:0 auto;box-sizing:border-box;display:grid;gap:88px}
+#book section{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+#book h2{font-size:clamp(32px,4.4vw,52px);border-top:1px solid var(--noir);padding-top:18px}
+#book h3{font-size:25px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.grid>*{min-width:0}
+.sw{height:150px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;font:19px/1.15 var(--osd);border:1px solid #0b0b0c33}
+.five{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+td,th{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid #0b0b0c2e;font-weight:300}
+th{font-weight:500}
+/* ấn phẩm */
+.logo{font:300 1em/1 var(--serif);letter-spacing:-.02em;white-space:nowrap}
+.logo b{font-weight:300;animation:blink 1.1s steps(1) infinite}
+.logo i{display:inline-block;width:.13em;height:.13em;background:var(--rec);border-radius:50%;vertical-align:.52em;margin-left:.04em}
+.art{position:relative;overflow:hidden;background:var(--noir);color:var(--nga);display:flex;flex-direction:column;justify-content:space-between;padding:18px;box-sizing:border-box;aspect-ratio:16/9;width:100%;container-type:inline-size}
+.art.p{background:#F4F3EE;color:var(--noir);border:1px solid #0b0b0c33}
+.art::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#8882 0 1px,transparent 1px 3px)}
+.art.p::after{display:none}
+.art .o{font:max(15px,4.6cqw)/1.1 var(--osd);display:flex;justify-content:space-between;gap:10px}
+.art .big{font:300 17cqw/1 var(--serif)}
+.art .mid{font:300 8cqw/1.1 var(--serif)}
+figure{margin:0;display:grid;gap:8px;align-content:start}figcaption{font-size:13px;color:var(--chi)}
+.circle{width:62%;aspect-ratio:1;border-radius:50%;background:var(--noir);color:var(--nga);display:grid;place-items:center;margin:auto;font-size:64px}
+</style>
+
+<button id="openmenu" type="button" aria-haspopup="dialog">☰ MENU</button>
+<dialog id="menu" aria-label="Menu">
+  <div class="mwrap">
+    <div class="mhead"><span class="logo">nor<b>_</b><i></i></span><button id="closemenu" type="button">ĐÓNG ✕</button></div>
+    <div role="tablist" aria-label="Mục">
+      <button role="tab" id="t0" aria-controls="p0" aria-selected="true">Dự án</button>
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Giải thưởng</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Câu chuyện</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Liên hệ</button>
+    </div>
+    <div role="tabpanel" id="p0" aria-labelledby="t0"><ol class="rows">
+      <li><span>Dự án 1</span><small>ten-du-an-1.hostbynor.id.vn</small></li>
+      <li><span>Dự án 2</span><small>ten-du-an-2.hostbynor.id.vn</small></li>
+      <li><span>Dự án 3</span><small>ten-du-an-3.hostbynor.id.vn</small></li>
+    </ol><p class="note">Tên và địa chỉ đang là chỗ giữ chỗ. Khi có dự án thật, mỗi dòng sẽ mở subdomain tương ứng.</p></div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1" hidden><ol class="rows">
+      <li><span>Giải thưởng 1</span><small>năm · đơn vị trao · vai trò</small></li>
+      <li><span>Giải thưởng 2</span><small>năm · đơn vị trao · vai trò</small></li>
+    </ol><p class="note">Chờ danh sách của bạn. Giải lớn nhất đặt trên cùng.</p></div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><ol class="rows" id="jump"></ol></div>
+    <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><ol class="rows">
+      <li><span>Email</span><small>đang chờ</small></li>
+      <li><span>GitHub</span><small>đang chờ</small></li>
+      <li><span>LinkedIn</span><small>đang chờ</small></li>
+      <li><span>CV</span><small>đang chờ</small></li>
+    </ol></div>
+  </div>
+</dialog>
+
+<div id="story">
+  <div id="stage" aria-hidden="false">
+    <canvas id="gl" role="img" aria-label="Đám hạt 3D kể chuyện: noir bỏ chữ i thành nor, rồi thành cổng logic NOR"></canvas>
+    <div class="hud">
+      <span class="tl"><em class="dot"></em>REC</span>
+      <span class="tr" id="tc">SP 00:00:00</span>
+      <span class="bl" id="chap">CẢNH 00 · NOIR</span>
+      <button id="calm" type="button" aria-pressed="false">NHIỄU: BẬT</button>
+    </div>
+  </div>
+
+  <section class="scene" id="s0" data-name="NOIR"><div class="wrap"><div class="copy">
+    <div class="fallback-word">noir</div>
+    <h1>Trước khi là Nor, tên tôi là Noir.</h1>
+    <p class="k">CUỘN ĐỂ TUA BĂNG ▼</p>
+  </div></div></section>
+
+  <section class="scene tall" id="s1" data-name="BỎ CHỮ I"><div class="wrap"><div class="copy">
+    <h2>Bỏ đi một chữ i.</h2>
+    <p>Chấm của chữ i ở lại làm đèn REC. Nét sổ nằm xuống thành con trỏ chờ gõ. Phần còn lại là Nor.</p>
+    <p>Tôi là Trần Nhật Phúc.</p>
+  </div></div></section>
+
+  <section class="scene tall" id="sm" data-name="HIỆN TẠI"><div class="wrap"><div class="copy">
+    <h2>20 tuổi, băng vẫn đang quay.</h2>
+    <ul class="plain">
+      <li><b>Sinh viên năm 3</b><br>Học viện Công nghệ Bưu chính Viễn thông (PTIT).</li>
+      <li><b>Phó chủ nhiệm CLB IU</b><br>Học cách làm việc cùng người khác.</li>
+      <li><b>Nhiều giải thưởng lớn nhỏ</b><br><span class="todo">chờ tên giải và năm</span></li>
+    </ul>
+  </div></div></section>
+
+  <section class="scene tall" id="s2" data-name="BA VAI"><div class="wrap"><div class="copy">
+    <h2>Ba vai, một vòng lặp.</h2>
+    <ul class="plain">
+      <li><b>Business Analyst</b><br>Hỏi cho đúng trước khi làm.</li>
+      <li><b>Developer</b><br>Dựng đúng thứ cần dựng.</li>
+      <li><b>DevOps</b><br>Giữ cho nó chạy.</li>
+    </ul>
+  </div></div></section>
+
+  <section class="scene tall" id="s3" data-name="CUỘN BĂNG"><div class="wrap"><div class="copy">
+    <h2>Những cuộn băng đã quay.</h2>
+    <ul class="plain">
+      <li>Băng 01 <span class="todo">chờ dự án 1</span></li>
+      <li>Băng 02 <span class="todo">chờ dự án 2</span></li>
+      <li>Băng 03 <span class="todo">chờ dự án 3</span></li>
+    </ul>
+    <p>Mỗi băng kể theo thứ tự: bài toán, quyết định, kết quả.</p>
+  </div></div></section>
+
+  <section class="scene tall" id="s4" data-name="YÊN LẶNG"><div class="wrap"><div class="copy">
+    <h2>Không bất ngờ.</h2>
+    <p>Bài tôi thích là <em>No Surprises</em> của Radiohead. Tôi cũng thích hệ thống như vậy: deploy yên ắng, chạy đúng như đã hứa.</p>
+    <p class="k">NHIỄU ĐANG GIẢM</p>
+  </div></div></section>
+
+  <section class="scene tall" id="s5" data-name="NOR GATE"><div class="wrap"><div class="copy">
+    <h2>NOR(0, 0) = 1</h2>
+    <p>Trong mạch số, cổng NOR chỉ cho ra 1 khi không đầu vào nào bật. Và chỉ cần cổng NOR là dựng được mọi mạch logic khác.</p>
+    <p>Khi mọi thứ thừa đã tắt, đèn mới sáng.</p>
+  </div></div></section>
+
+  <section class="scene tall" id="s6" data-name="SÁNG"><div class="wrap" style="justify-content:center"><div class="copy" id="endcopy">
+    <h2>Giờ đến lượt câu chuyện của bạn.</h2>
+    <p>Tuyển dụng, dự án freelance, hay chỉ muốn chào một tiếng.</p>
+    <p class="k">HOSTBYNOR.ID.VN · <span class="todo">chờ email, GitHub, CV</span></p>
+  </div></div></section>
+</div>
+
+<main id="book"><div class="wrap">
+
+<section>
+  <h2>Concept: Bớt đi để sáng lên</h2>
+  <p>Đoạn phim phía trên là bản mẫu của concept. Câu chuyện đi từ tối sang sáng, từ nhiễu sang sạch. Càng cuối, càng ít thứ trên màn hình.</p>
+  <div class="grid">
+    <div><h3>Noir</h3><p>Nền tối, một nguồn sáng, khoảng trống rộng, chữ serif mảnh. Lấy tinh thần điện ảnh, không cần mũ phớt hay khói thuốc.</p></div>
+    <div><h3>Máy quay năm 2000</h3><p>Đèn REC, timecode, chữ OSD, dòng quét, hạt, lệch màu và vệt tracking khi chuyển cảnh. Đây là toàn bộ phần Y2K.</p></div>
+    <div><h3>Tối giản</h3><p>Mỗi màn một ý. Một màu nhấn. Hiệu ứng nào không kể thêm điều gì thì bỏ.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Dấu hiệu nhận diện</h2>
+  <div class="grid">
+    <div class="art"><span></span><div class="big" style="text-align:center;font-size:26cqw"><span class="logo">nor<b>_</b><i></i></span></div><span></span></div>
+    <div><h3>Chữ i vẫn còn đó</h3><p>“nor” viết thường bằng Newsreader Light. Chữ i được tách làm hai: chấm đỏ là đèn REC, nét sổ xoay ngang thành con trỏ “_”.</p>
+    <p style="margin-top:12px">Ảnh tĩnh giữ con trỏ đứng yên. Cỡ rất nhỏ như favicon chỉ dùng “n_”. Chừa khoảng trống quanh logo tối thiểu bằng chiều rộng chữ o. Đây là bản phác bằng font, nên chuyển thành SVG và tinh chỉnh trước khi chốt.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Màu</h2>
+  <div class="five">
+    <div class="sw" style="background:#0B0B0C;color:#E9E7E0">Noir<br>#0B0B0C<br>nền tối</div>
+    <div class="sw" style="background:#1B1B1E;color:#E9E7E0">Than<br>#1B1B1E<br>lớp nổi</div>
+    <div class="sw" style="background:#55575A;color:#E9E7E0">Chì<br>#55575A<br>chữ phụ, nền sáng</div>
+    <div class="sw" style="background:#A7ABA6;color:#0B0B0C">Bạc LCD<br>#A7ABA6<br>chữ phụ, nền tối</div>
+    <div class="sw" style="background:#E9E7E0;color:#0B0B0C">Ngà<br>#E9E7E0<br>nền sáng, chữ</div>
+  </div>
+  <p><span class="dot" style="animation:none"></span><b>Đỏ REC #E5372B</b> chỉ dùng cho đèn ghi, tiêu điểm và dấu logo, dưới 5% diện tích. Không dùng cho chữ nhỏ.</p>
+</section>
+
+<section>
+  <h2>Chữ</h2>
+  <div class="grid">
+    <div><div style="font:300 46px/1.1 var(--serif)">Bớt một chữ</div><p><b>Newsreader Light</b>: tiêu đề, giọng kể.</p></div>
+    <div><div style="font:300 28px/1.5 var(--sans)">Rõ ràng, dễ đọc</div><p><b>Be Vietnam Pro</b>: nội dung, đủ dấu tiếng Việt.</p></div>
+    <div><div style="font:46px/1.1 var(--osd)">REC 00:28:11</div><p><b>VT323</b>: chỉ cho lớp máy quay, nhãn ngắn. Không viết đoạn văn.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Kịch bản cuộn và animation</h2>
+  <div class="scroll"><table>
+    <tr><th>Cảnh</th><th>Hình 3D</th><th>Ý kể</th><th>Nhiễu</th></tr>
+    <tr><td>00 Noir</td><td>Hạt tụ thành “noir”</td><td>Xuất phát</td><td>Cao nhất</td></tr>
+    <tr><td>01 Bỏ chữ i</td><td>i tách ra thành REC và con trỏ</td><td>Cảnh đinh</td><td>Cao</td></tr>
+    <tr><td>02 Hiện tại</td><td>Đường đi lên qua ba mốc, đoạn cuối bỏ ngỏ</td><td>PTIT, CLB IU, giải thưởng</td><td>Vừa</td></tr>
+    <tr><td>03 Ba vai</td><td>Ba vòng quỹ đạo lồng nhau</td><td>BA, Dev, DevOps nối tiếp</td><td>Vừa</td></tr>
+    <tr><td>04 Cuộn băng</td><td>Ba khung hình xếp theo chiều sâu</td><td>Dự án</td><td>Vừa</td></tr>
+    <tr><td>05 Yên lặng</td><td>Mọi hạt về một đường sóng phẳng</td><td>Khoảng thở</td><td>Thấp</td></tr>
+    <tr><td>06 NOR</td><td>Ký hiệu cổng NOR</td><td>Ý nghĩa cái tên</td><td>Rất thấp</td></tr>
+    <tr><td>07 Sáng</td><td>Bong bóng đảo của cổng mở rộng thành nền ngà</td><td>Lời mời liên hệ</td><td>Tắt</td></tr>
+  </table></div>
+  <div class="grid">
+    <div><h3>Ba nhịp thời gian</h3><p><b>120ms, nhảy bậc</b>: chữ OSD, nháy REC.<br><b>480ms</b>: hover, nút, chữ hiện.<br><b>1200ms</b>: chuyển trang.<br>Đường cong chung: cubic-bezier(.7, 0, .2, 1). Cảnh 3D đi theo tay cuộn.</p></div>
+    <div><h3>Luật “No Surprises”</h3><p>Không chiếm quyền cuộn. Không tự phát âm thanh. Không chớp sáng đột ngột. Luôn có nút tắt nhiễu và tôn trọng chế độ giảm chuyển động.</p></div>
+    <div><h3>Lối tắt cho nhà tuyển dụng</h3><p>Nút Menu luôn ở trên cùng, mở ra các tab Dự án, Giải thưởng, Câu chuyện, Liên hệ. Người vội đến thẳng nội dung, người tò mò xem hết phim.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Ứng dụng trên ấn phẩm</h2>
+  <div class="grid">
+    <figure><div class="circle"><span class="logo">n<b>_</b><i></i></span></div><figcaption>Avatar mạng xã hội</figcaption></figure>
+    <figure><div class="art" style="aspect-ratio:3/1"><div class="o"><span>▶ PLAY</span><span>HOSTBYNOR.ID.VN</span></div><div class="mid">Bớt đi để sáng lên.</div></div><figcaption>Ảnh bìa LinkedIn, Facebook, X (chỉnh tỉ lệ theo từng nơi)</figcaption></figure>
+    <figure><div class="art" style="aspect-ratio:9/5"><span></span><div class="big"><span class="logo">nor<b>_</b><i></i></span></div><div class="o"><span>HOSTBYNOR.ID.VN</span></div></div><figcaption>Danh thiếp, mặt trước</figcaption></figure>
+    <figure><div class="art p" style="aspect-ratio:9/5"><div class="mid">Trần Nhật Phúc</div><div class="o"><span>DEVELOPER · DEVOPS · BA</span></div></div><figcaption>Danh thiếp, mặt sau</figcaption></figure>
+    <figure><div class="art p"><div><div class="mid">Trần Nhật Phúc</div><p style="font-size:13px">Developer · DevOps · Business Analyst</p></div><div style="border-top:1px solid;padding-top:8px;font-size:12px">KINH NGHIỆM<br>[nội dung CV]</div></div><figcaption>Đầu trang CV: nền sáng, bỏ hết nhiễu để dễ in và dễ đọc</figcaption></figure>
+    <figure><div class="art"><div class="o"><span>TAPE 01</span><span>SP</span></div><div class="mid">Tên bài thuyết trình hoặc bài viết</div><div class="o"><span>NOV.28 2026</span><span>NOR_</span></div></div><figcaption>Bìa slide, thumbnail, ảnh chia sẻ link, đầu README</figcaption></figure>
+  </div>
+  <p><b>Công thức cho ấn phẩm mới:</b> một câu serif, một dòng OSD, một chấm đỏ, phần còn lại để trống.</p>
+</section>
+
+<section>
+  <h2>Subdomain cho dự án</h2>
+  <p>Mỗi dự án được có giao diện riêng, nhưng người xem vẫn phải nhận ra đây là nhà của Nor.</p>
+  <div class="art" style="aspect-ratio:auto;gap:28px"><div class="o" style="font-size:20px;flex-wrap:wrap"><span><span class="logo">nor<b>_</b><i></i></span>&nbsp; / ten-du-an</span><span>← VỀ HOSTBYNOR.ID.VN</span></div><div style="font:300 28px/1.2 var(--serif)">Nội dung dự án bắt đầu từ đây.</div></div>
+  <div class="grid">
+    <div><h3>Phần giữ nguyên</h3><p>Thanh đầu trang như mẫu, favicon “n_”, đỏ REC cho dấu logo, trang 404 kiểu “mất tín hiệu” có lối về trang chính.</p></div>
+    <div><h3>Phần tự do</h3><p>Bố cục, màu giao diện và font nội dung theo nhu cầu của dự án. Lớp nhiễu máy quay chỉ để ở màn mở đầu, không phủ lên công cụ đang dùng.</p></div>
+    <div><h3>Gợi ý vận hành</h3><p>Đặt tên ngắn, chữ thường, nối bằng gạch ngang. Gom màu, font và thanh đầu trang vào một gói dùng chung. Dùng HTTPS cho mọi subdomain. Khi gỡ dự án, xóa luôn bản ghi DNS để tránh bị chiếm subdomain.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Tham khảo</h2>
+  <p>Dựa trên đoạn trích tìm kiếm và trang mô tả; riêng bài đầu được đọc toàn văn. Tôi chưa xem animation chạy thực tế, bạn nên mở từng trang để cảm nhận.</p>
+  <div class="scroll"><table>
+    <tr><th>Nguồn</th><th>Điều concept học theo</th></tr>
+    <tr><td><a href="https://www.awwwards.com/not-a-portfolio-a-presence.html">Not a Portfolio. A Presence.</a> (Awwwards)</td><td>Cuộn là đi qua chuỗi cảnh; chuyển động phải phục vụ câu chuyện</td></tr>
+    <tr><td><a href="https://www.awwwards.com/inspiration/archive-minimal-experience-sticky-scroll-morten-stig-christensen">Archive Minimal Experience</a> (Awwwards)</td><td>Sticky scroll cho phần lưu trữ tối giản</td></tr>
+    <tr><td><a href="https://styles.refero.design/style/1b293bed-e6fc-4880-9691-2dbf04339bd5">Thomas Vimare</a> (Refero)</td><td>Phòng tối: chữ trắng, tiết chế tuyệt đối</td></tr>
+    <tr><td><a href="https://styles.refero.design/style/0226e028-3cd3-440d-b469-ca459267161d">Grafik</a> (Refero)</td><td>Nền giấy ngà và đường kẻ mảnh cho đoạn sáng</td></tr>
+    <tr><td><a href="https://tympanus.net/codrops/2026/08/15/inside-haoqi-design-letting-dom-and-webgl-share-a-retro-futurist-stage/">HAOQI.DESIGN</a> (Codrops, tham khảo thêm về kỹ thuật)</td><td>Chữ để DOM lo, hình để WebGL lo, chung một nguồn cuộn</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Khi dựng bản thật</h2>
+  <p>Bản mẫu này dùng WebGL thuần, không cần thư viện. Gợi ý cho bản chính thức: Astro hoặc Next.js, Three.js khi cần vật thể 3D thật, GSAP ScrollTrigger để dàn cảnh. Chữ luôn là HTML để SEO và trình đọc màn hình đọc được. Nên đặt mục tiêu 60fps trên điện thoại tầm trung, giảm số hạt trên màn hình nhỏ và dừng vẽ khi cảnh 3D ra khỏi khung nhìn.</p>
+  <p><b>Còn chờ bạn:</b> danh sách giải thưởng, câu chuyện tên Noir, 2–3 dự án, kênh liên hệ, và ảnh hoặc clip cũ quay bằng máy đời 2000 nếu có.</p>
+</section>
+</div></main>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), cv=$('#gl'), story=$('#story'), stage=$('#stage'), scenes=[...document.querySelectorAll('.scene')];
+const menu=$('#menu'),tabs=[...menu.querySelectorAll('[role=tab]')];
+$('#openmenu').onclick=()=>menu.showModal();$('#closemenu').onclick=()=>menu.close();
+function pick(n){tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===n);t.tabIndex=k===n?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=k!==n})}
+tabs.forEach((t,k)=>{t.onclick=()=>pick(k);t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=(k+d+tabs.length)%tabs.length;pick(n);tabs[n].focus()}}});
+scenes.forEach((sc,k)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent='0'+k+' · '+sc.dataset.name;
+ b.onclick=()=>{menu.close();const y=sc.getBoundingClientRect().top+scrollY+(k===scenes.length-1?sc.offsetHeight-innerHeight:0);scrollTo({top:y,behavior:'instant'})};li.append(b);$('#jump').append(li)});
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let calm=rm; const btn=$('#calm');
+const label=()=>{btn.textContent='NHIỄU: '+(calm?'TẮT':'BẬT');btn.setAttribute('aria-pressed',calm)};label();
+btn.onclick=()=>{calm=!calm;label()};
+const gl=cv.getContext('webgl',{antialias:false,alpha:false});
+function fail(){document.documentElement.classList.add('nogl')}
+if(!gl){fail();return}
+const N=innerWidth<760?5000:9000;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);gl.attachShader(p,o)}gl.linkProgram(p);return p}
+let pp,qp;
+try{
+pp=prog(`attribute vec3 a,b;attribute vec2 s;uniform float m,t,ry,rx,asp,sc,ps,wob,red;uniform vec2 off;varying float vr,al;
+void main(){float k=clamp((m-s.x*.3)/.7,0.,1.);k=k*k*(3.-2.*k);vec3 p=mix(a,b,k);
+float q=sin(k*3.14159);p+=vec3(sin(s.x*40.),cos(s.x*71.),sin(s.x*93.))*q*.22;
+p.xy+=vec2(sin(t+s.x*60.),cos(t*.8+s.x*47.))*wob;
+float c=cos(ry),n=sin(ry);p.xz=mat2(c,-n,n,c)*p.xz;c=cos(rx);n=sin(rx);p.yz=mat2(c,-n,n,c)*p.yz;
+float w=3.2/(3.2-p.z);gl_Position=vec4(p.x*w*sc/asp+off.x,p.y*w*sc+off.y,0.,1.);
+gl_PointSize=ps*w*(.7+s.x*.7);vr=s.y*red;al=.45+.55*fract(s.x*7.3);}`,
+`precision mediump float;varying float vr,al;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=al*smoothstep(.5,.25,d);gl_FragColor=vec4(a*(1.-vr),a*vr,0.,1.);}`);
+qp=prog(`attribute vec2 q;varying vec2 u;void main(){u=q*.5+.5;gl_Position=vec4(q,0.,1.);}`,
+`precision mediump float;varying vec2 u;uniform sampler2D tx;uniform float t,nz,gli,bl,asp;uniform vec2 bc,res;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 v=u;float line=floor(u.y*140.);
+float band=smoothstep(.06,0.,abs(u.y-fract(t*.17)));
+v.x+=(h(vec2(line,floor(t*14.)))-.5)*(.03*gli+.006*band*nz);
+float sh=.0035*nz+.008*gli;
+float c=texture2D(tx,v).r,l=texture2D(tx,v-vec2(sh,0.)).r,r=texture2D(tx,v+vec2(sh,0.)).r,red=texture2D(tx,v).g;
+vec2 d=(u-bc)*vec2(asp,1.);float lit=bl<=0.?0.:smoothstep(.006,-.006,length(d)-bl*bl*2.6);
+vec3 bg=mix(vec3(.043,.043,.047),vec3(.914,.906,.878),lit);
+vec3 ink=mix(vec3(.914,.906,.878),vec3(.043,.043,.047),lit);
+float fade=1.-lit*smoothstep(.55,1.,bl);
+vec3 col=mix(bg,ink,min(c,1.)*fade);
+col+=(vec3(l,0.,r)-vec3(c,0.,c))*.55*nz*(1.-lit);
+col=mix(col,vec3(.898,.216,.169),min(red*1.5,1.)*fade);
+col+=(h(u*res+fract(t))-.5)*.11*nz;
+col*=1.-.16*nz*step(1.,mod(u.y*res.y,3.));
+col+=band*.035*nz;
+col*=1.-(1.-lit)*.35*pow(length(u-.5)*1.25,3.);
+gl_FragColor=vec4(col,1.);}`);
+}catch(e){console.error(e);fail();return}
+
+/* dựng hình: mỗi hạt giữ một chỉ số xuyên suốt; phần đầu mảng thuộc về chữ i */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const nDot=Math.floor(N*.05), nStem=Math.floor(N*.1), nI=nDot+nStem;
+const red=new Float32Array(N);for(let i=0;i<nDot;i++)red[i]=1;
+const oc=document.createElement('canvas');oc.width=1200;oc.height=600;
+const o=oc.getContext('2d',{willReadFrequently:true});
+function pix(draw){o.clearRect(0,0,1200,600);o.fillStyle='#fff';draw();const d=o.getImageData(0,0,1200,600).data,P=[];for(let y=0;y<600;y+=2)for(let x=0;x<1200;x+=2)if(d[(y*1200+x)*4+3]>128)P.push([x,y]);return P.length?P:[[600,300]]}
+const W=(x,y,z)=>[(x-600)/420,(300-y)/420,z];
+function put(arr,from,to,P){for(let i=from;i<to;i++){const p=P[(rnd()*P.length)|0],w=W(p[0]+rnd()*2,p[1]+rnd()*2,(rnd()-.5)*.09);arr.set(w,i*3)}}
+function words(){
+ o.font="300 400px Newsreader, Georgia, serif";o.textBaseline='alphabetic';
+ const ws=[...'noir'].map(c=>o.measureText(c).width),tot=ws.reduce((a,b)=>a+b);let x=600-tot/2;const L={};
+ [...'noir'].forEach((c,k)=>{const at=x;L[c]=pix(()=>o.fillText(c==='i'?'i':c,at,420));x+=ws[k]});
+ const ys=L.i.map(p=>p[1]),top=Math.min(...ys);let cut=top;const set=new Set(ys);while(set.has(cut))cut+=2;
+ const dot=L.i.filter(p=>p[1]<cut),stem=L.i.filter(p=>p[1]>=cut);
+ const A=new Float32Array(N*3),B=new Float32Array(N*3),rest=N-nI,third=Math.floor(rest/3);
+ put(A,0,nDot,dot.length?dot:L.i);put(A,nDot,nI,stem.length?stem:L.i);
+ const shift=ws[2]/2, norW=tot-ws[2], start=600-norW/2-60;
+ const dx={n:start-(600-tot/2),o:start-(600-tot/2),r:start-(600-tot/2)-ws[2]};
+ const curX=start+norW+10;
+ ['n','o','r'].forEach((c,k)=>{const f=nI+k*third,t=k===2?N:f+third;put(A,f,t,L[c]);put(B,f,t,L[c].map(p=>[p[0]+dx[c],p[1]]))});
+ put(B,0,nDot,pix(()=>{o.beginPath();o.arc(curX+135,190,24,0,7);o.fill()}));
+ put(B,nDot,nI,pix(()=>o.fillRect(curX,420,120,16)));
+ return[A,B];
+}
+function gen(fn){const a=new Float32Array(N*3);for(let i=0;i<N;i++)a.set(fn(i,rnd(),rnd()),i*3);return a}
+const rings=gen((i,u,v)=>{const k=i%3,a=u*6.2832,R=.78+(v-.5)*.05,x=Math.cos(a)*R,y=Math.sin(a)*R;return k===0?[x,y,0]:k===1?[x,y*.35,y*.94]:[x*.35,y,x*.94]});
+const nodes=[[-.85,-.4,-.35],[0,-.05,.25],[.8,.4,-.15]];
+const path=gen((i,u,v)=>{if(i%2){const n=nodes[(rnd()*3)|0],a=u*6.2832,R=rnd()<.7?.13:.04*rnd();return[n[0]+Math.cos(a)*R,n[1]+Math.sin(a)*R,n[2]+(v-.5)*.03]}
+ const pts=[[-1.25,-.55,0],...nodes,[1.25,.62,.2]],x=u*(u>.85?4:3.4),k=Math.min(3,x|0),f=Math.min(1,x-k);return pts[k].map((c,d)=>c+(pts[k+1][d]-c)*f+(rnd()-.5)*.012)});
+const tapes=gen((i,u,v)=>{const k=i%3,w=1.25,h=.82;let s=u*2*(w+h),x,y;
+ if(rnd()<.2){x=(rnd()-.5)*w*.8;y=(Math.floor(rnd()*3)-1)*.12}else if(s<w){x=s-w/2;y=h/2}else if(s<w+h){x=w/2;y=h/2-(s-w)}else if(s<2*w+h){x=w/2-(s-w-h);y=-h/2}else{x=-w/2;y=-h/2+(s-2*w-h)}
+ return[x+(k-1)*.24+(v-.5)*.012,y-(k-1)*.18,(k-1)*.55]});
+const flat=gen((i,u,v)=>{const x=(u-.5)*2.5;return[x,Math.sin(x*9)*.035*Math.exp(-x*x*2)+(v-.5)*.008,0]});
+function seg(x1,y1,x2,y2){return t=>[x1+(x2-x1)*t,y1+(y2-y1)*t]}
+const quad=(a,b,c)=>t=>[0,1].map(j=>(1-t)*(1-t)*a[j]+2*(1-t)*t*b[j]+t*t*c[j]);
+const parts=[[quad([-.55,.6],[-.2,0],[-.55,-.6]),1.4],[quad([-.55,.6],[.25,.62],[.62,0]),1.5],[quad([-.55,-.6],[.25,-.62],[.62,0]),1.5],[seg(-1.15,.28,-.43,.28),.72],[seg(-1.15,-.28,-.43,-.28),.72],[t=>[.73+Math.cos(t*6.2832)*.11,Math.sin(t*6.2832)*.11],.69],[seg(.84,0,1.2,0),.36]];
+const sum=parts.reduce((a,p)=>a+p[1],0);
+const gate=gen((i,u,v)=>{let r=u*sum,k=0;while(k<parts.length-1&&r>parts[k][1])r-=parts[k++][1];const p=parts[k][0](r/parts[k][1]);return[p[0]+(v-.5)*.018,p[1]+(rnd()-.5)*.018,(rnd()-.5)*.14]});
+const cloud=gen(()=>[(rnd()-.5)*4,(rnd()-.5)*2.6,(rnd()-.5)*2]);
+
+function buf(d){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b}
+const sd=new Float32Array(N*2);for(let i=0;i<N;i++){sd[i*2]=rnd();sd[i*2+1]=red[i]}
+const sbuf=buf(sd),quadB=buf(new Float32Array([-1,-1,3,-1,-1,3]));
+let shapes=null,cloudB=buf(cloud);
+const tex=gl.createTexture(),fb=gl.createFramebuffer();
+let w=0,h=0,dpr=1;
+function size(){dpr=Math.min(devicePixelRatio||1,1.5);const nw=Math.round(stage.clientWidth*dpr),nh=Math.round(stage.clientHeight*dpr);if(!nw||(nw===w&&nh===h))return;w=cv.width=nw;h=cv.height=nh;
+ gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
+ for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0)}
+function attr(p,n,b,sz){const l=gl.getAttribLocation(p,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,0,0)}
+const U=(p,n)=>gl.getUniformLocation(p,n);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+let mx=0,my=0,t0=null,last=-1,gli=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+function frame(now){
+ requestAnimationFrame(frame);
+ if(story.getBoundingClientRect().bottom<0)return;
+ size();if(t0===null)t0=now;const t=(now-t0)/1000;
+ const vh=stage.clientHeight;
+ /* vị trí liên tục 0..6 theo mép trên từng cảnh */
+ const tops=scenes.map(s=>s.getBoundingClientRect().top);let pos=0;
+ for(let i=0;i<7;i++){if(tops[i+1]<=0)pos=i+1;else{pos=i+clamp(-tops[i]/(tops[i+1]-tops[i]),0,1);break}}
+ const i=Math.min(Math.floor(pos),6),f=pos-i,m=ease((f-.2)/.7);
+ const cur=Math.min(7,Math.round(pos+.1));
+ if(cur!==last){if(last>=0)gli=1;last=cur;$('#chap').textContent='CẢNH 0'+cur+' · '+scenes[cur].dataset.name}
+ gli*=.9;
+ const total=Math.max(0,Math.round(pos*100));
+ const two=n=>String(n).padStart(2,'0');
+ $('#tc').textContent=(innerWidth<760?'':'SP ')+'00:'+two(Math.floor(total/25))+':'+two(total%25);
+ const bloom=ease((pos-6.4)/.6);
+ scenes[6].querySelector('.copy').style.opacity=1-ease((pos-6.4)/.15);
+ $('#endcopy').style.opacity=ease((bloom-.75)/.25);
+ stage.classList.toggle('lit',bloom>.85);
+ /* chuỗi hình: noir, nor, ba vòng, băng, phẳng, cổng, cổng */
+ const mobile=w/dpr<760,asp=w/h;
+ const widths=[2.0,2.2,2.5,1.8,1.9,2.6,2.45,2.45];
+ const place=k=>mobile?[0,.38]:[k===0?0:.36,k===0?.12:0];
+ const j=i+1,wd=widths[i]+(widths[j]-widths[i])*m,pa=place(i),pb=place(j);
+ const sc=Math.min(.95,asp*(mobile?1.8:(i===0&&m<.5?1.5:1.05))/wd);
+ const ox=pa[0]+(pb[0]-pa[0])*m,oy=pa[1]+(pb[1]-pa[1])*m;
+ const rots=[0,0,.35,.5,-.65,0,0,0],still=calm||rm;
+ const ry=rots[i]+(rots[j]-rots[i])*m+(still?0:mx*.25+(i===3?Math.sin(t*.4)*.35:0));
+ const rx=still?0:my*.15;
+ const intro=still?1:ease(t/2.2);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.useProgram(pp);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+ const opening=pos<.001&&intro<1;
+ attr(pp,'a',opening?cloudB:shapes[i],3);attr(pp,'b',opening?shapes[0]:shapes[j],3);attr(pp,'s',sbuf,2);
+ const u=(n,v)=>gl.uniform1f(U(pp,n),v);
+ u('m',opening?intro:m);u('t',still?0:t);u('ry',ry);u('rx',rx);u('asp',asp);u('sc',sc);u('ps',(mobile?2:2.3)*dpr);u('wob',still?0:.006);
+ u('red',pos<1?ease((pos-.3)/.5):pos<1.4?1:1-ease((pos-1.4)/.4));
+ gl.uniform2f(U(pp,'off'),ox,oy);gl.drawArrays(gl.POINTS,0,N);
+ for(let k=0;k<3;k++)gl.disableVertexAttribArray(k);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.useProgram(qp);attr(qp,'q',quadB,2);
+ gl.bindTexture(gl.TEXTURE_2D,tex);
+ const q=(n,v)=>gl.uniform1f(U(qp,n),v);
+ const noise=still?0:clamp(1-pos/6.6,0,1)*.85+(pos<6.4?.1:0);
+ q('t',still?0:t);q('nz',noise*(1-bloom));q('gli',still?0:gli*(1-clamp(pos/6,0,1)));q('bl',bloom);q('asp',asp);
+ const wp=3.2/3.2;
+ gl.uniform2f(U(qp,'bc'),(.73*wp*sc/asp+ox)*.5+.5,oy*.5+.5);gl.uniform2f(U(qp,'res'),w/dpr,h/dpr);
+ gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(0);
+}
+function start(){if(shapes)return;const[A,B]=words();shapes=[A,B,path,rings,tapes,flat,gate,gate].map(buf);requestAnimationFrame(frame)}
+const ready=document.fonts&&document.fonts.load?document.fonts.load("300 400px Newsreader","noir"):Promise.resolve();
+ready.then(start,start);setTimeout(start,2500);
+})();
+</script>
+
+</body></html>
