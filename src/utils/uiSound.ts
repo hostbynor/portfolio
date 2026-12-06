@@ -1776,6 +1776,9 @@ export class UiSoundEngine {
       options?.direction ?? 1,
       options?.sceneIndex ?? 0
     );
+    if (!recipe) {
+      return false;
+    }
     const baseTime = ctx.currentTime;
 
     // Stay strictly in F-major pentatonic across consecutive scroll snaps (F4->G4, G4->A4, F4->G4, C4->D4)

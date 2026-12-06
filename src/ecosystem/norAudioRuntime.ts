@@ -64,13 +64,10 @@ const bgmEngine = new AmbientBgmEngine({ initialEnabled: bgmEnabled, initialVolu
 
 function syncBgmPlayback(fromGesture = false): void {
   if (isPopup || !bgmEnabled || bgmDucked) {
-    bgmEngine.setEnabled(false);
+    bgmEngine.pause();
     return;
   }
-  bgmEngine.setEnabled(true);
-  if (fromGesture) {
-    void bgmEngine.unlockAndStart?.();
-  }
+  bgmEngine.start(fromGesture);
 }
 
 export const NorAudio = {
