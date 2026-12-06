@@ -15,6 +15,7 @@
 
   --ease-nor: cubic-bezier(0.7, 0, 0.2, 1);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --nor-scrollbar-comp: 0px;
 }
 
 @layer base {
@@ -25,8 +26,10 @@
     font-weight: 300;
     line-height: 1.65;
     scroll-behavior: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(167, 171, 166, 0.44) #0b0b0c;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -37,12 +40,31 @@
     background-color: var(--noir);
     color: var(--nga);
     overflow-x: clip;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
   }
 
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar,
+  html::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: #0b0b0c;
+    border-left: 1px solid rgba(167, 171, 166, 0.14);
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: rgba(167, 171, 166, 0.38);
+    border-radius: 0;
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background: rgba(233, 231, 224, 0.72);
+  }
+
+  html::-webkit-scrollbar-thumb:active {
+    background: var(--rec);
+  }
+
   .nor-no-scrollbar::-webkit-scrollbar {
     display: none;
     width: 0;
@@ -114,6 +136,22 @@
 .nor-spin-y2k {
   animation: nor-spin-y2k 1.35s linear infinite;
   will-change: transform;
+}
+
+@keyframes nor-hud-tick {
+  0% {
+    opacity: 0.28;
+    transform: translate3d(-10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nor-hud-tick {
+  animation: nor-hud-tick 340ms var(--ease-settle) both;
+  will-change: opacity, transform;
 }
 
 /* CRT slit-open dialog entrance */
@@ -263,6 +301,7 @@
   .nor-blink,
   .nor-cursor-blink,
   .nor-spin-y2k,
+  .nor-hud-tick,
   .nor-dialog[open],
   .nor-crt-card::after {
     animation: none;
@@ -280,6 +319,7 @@
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
+    scrollbar-gutter: auto !important;
     background: #ffffff !important;
     color: #0b0b0c !important;
     -webkit-print-color-adjust: exact;

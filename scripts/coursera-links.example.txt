@@ -1,0 +1,10 @@
+# Copy this file to scripts/coursera-links.txt and paste your Coursera verify URLs (one per line).
+# Optional pipe columns: URL | Domain | YYYY-MM | /certs/optional-screenshot.png
+# Valid Domains: DevOps, Developer, Business Analyst, AI & Security, Languages
+#
+# Run:
+#   node scripts/import-coursera.mjs --replace-samples
+#
+# Examples:
+# https://www.coursera.org/account/accomplishments/verify/YOUR_CODE_1 | DevOps | 2025-11
+# https://www.coursera.org/account/accomplishments/specialization/YOUR_SPEC_2 | Developer | 2025-10 | /certs/meta-spec.png

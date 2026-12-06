@@ -19,11 +19,20 @@ import {
 } from '../utils/storyMath';
 import type { ContactFormValues } from '../utils/storyMath';
 import type { PlayUiSound } from '../utils/uiSound';
+import rawCredentials from '../data/credentials.json';
+import {
+  computeCredentialStats,
+  getFeaturedCertificates,
+} from '../utils/credentials';
+import type { CredentialItem, CredentialKindFilter } from '../utils/credentials';
 import { AwardCursorPreview } from './AwardCursorPreview';
 import type { AwardCursorPreviewHandle } from './AwardCursorPreview';
 import { BrandSystemSection } from './BrandSystemSection';
+import { CertificateSpecimen } from './CertificateSpecimen';
 import { NorLogo } from './NorLogo';
 import { ScrollReveal, useStableInView } from './ScrollReveal';
+
+const ALL_CREDENTIALS = rawCredentials as CredentialItem[];
 
 interface ArchiveSectionProps {
   lang: Language;
@@ -32,6 +41,10 @@ interface ArchiveSectionProps {
   backToTopDocked?: boolean;
   onSelectProject: (project: ProjectItem) => void;
   onOpenCv: () => void;
+  onOpenCredentialsVault: (options?: {
+    itemId?: string | null;
+    kind?: CredentialKindFilter;
+  }) => void;
   onJumpToTop: () => void;
   onPlaySound?: PlayUiSound;
 }
@@ -120,12 +133,18 @@ export const ArchiveSection = memo(function ArchiveSection({
   backToTopDocked = true,
   onSelectProject,
   onOpenCv,
+  onOpenCredentialsVault,
   onJumpToTop,
   onPlaySound,
 }: ArchiveSectionProps) {
   const { owner, projects, experiences, awards, roleLoop, ui } =
     getPortfolioContent(lang);
   const copy = ui.archive;
+  const credentialStats = useMemo(() => computeCredentialStats(ALL_CREDENTIALS), []);
+  const featuredCertificates = useMemo(
+    () => getFeaturedCertificates(ALL_CREDENTIALS, 4),
+    []
+  );
 
   const roleFilters = useMemo<{ value: RoleCategory; label: string }[]>(
     () => [
@@ -718,6 +737,134 @@ export const ArchiveSection = memo(function ArchiveSection({
               </table>
             </ScrollReveal>
           </div>
+          {/* Curated Coursera & Official Certificates Highlight Shelf */}
+          <ScrollReveal
+            y={18}
+            duration={0.46}
+            data-testid="credentials-highlight-shelf"
+            innerClassName="space-y-6 border-t border-[#0B0B0C]/20 pt-8"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="font-osd-nor text-[18px] tracking-[0.08em] text-[#55575A]">
+                  {lang === 'vi'
+                    ? 'CHỨNG CHỈ COURSERA & CHỨNG NHẬN CHUYÊN MÔN'
+                    : 'COURSERA & OFFICIAL CERTIFICATIONS'}
+                </p>
+                <p className="font-osd-nor text-[17px] tracking-[0.06em] text-[#0B0B0C] tabular-nums">
+                  {credentialStats.courseraCount} COURSERA · {credentialStats.certificationCount}{' '}
+                  {lang === 'vi' ? 'CHỨNG NHẬN' : 'OFFICIAL CERTS'} ·{' '}
+                  {credentialStats.awardCount} {lang === 'vi' ? 'GIẢI THƯỞNG' : 'AWARDS'}
+                </p>
+              </div>
+
+              <motion.button
+                type="button"
+                data-testid="open-credentials-vault-btn"
+                whileHover={{ y: -1, transition: { duration: 0.16, ease: EASE_SETTLE } }}
+                whileTap={{ scale: 0.96, transition: { duration: 0.1 } }}
+                onMouseEnter={() =>
+                  onPlaySound?.('hover-button', { sceneIndex: 2, fromUserGesture: false })
+                }
+                onClick={() => onOpenCredentialsVault({ kind: 'all', itemId: null })}
+                className="group/vault inline-flex items-center gap-2 bg-[#0B0B0C] px-4 py-2.5 font-osd-nor text-[18px] leading-none tracking-[0.06em] text-[#E9E7E0] hover:bg-[#E5372B] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>
+                  {lang === 'vi'
+                    ? `MỞ KHO CHỨNG CHỈ (${credentialStats.total})`
+                    : `OPEN CREDENTIALS VAULT (${credentialStats.total})`}
+                </span>
+                <ArrowUpRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover/vault:translate-x-0.5 group-hover/vault:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </motion.button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {featuredCertificates.map((cert, idx) => (
+                <article
+                  key={cert.id}
+                  data-testid={`featured-cert-${cert.id}`}
+                  className="group flex flex-col justify-between gap-3.5 border border-[#0B0B0C]/18 bg-[#F4F3EE] p-3.5 transition-colors duration-200 hover:border-[#0B0B0C]/50"
+                >
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      onMouseEnter={() =>
+                        onPlaySound?.('hover-card', {
+                          sceneIndex: idx,
+                          fromUserGesture: false,
+                        })
+                      }
+                      onClick={() =>
+                        onOpenCredentialsVault({ kind: 'all', itemId: cert.id })
+                      }
+                      className="block w-full text-left cursor-pointer"
+                    >
+                      <CertificateSpecimen item={cert} lang={lang} />
+                    </button>
+
+                    <div className="space-y-1">
+                      <p className="font-osd-nor text-[15px] tracking-[0.06em] text-[#55575A] tabular-nums">
+                        {cert.code} · {cert.displayDate}
+                      </p>
+                      <h3 className="font-serif-nor text-[19px] font-light leading-snug text-[#0B0B0C]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenCredentialsVault({ kind: 'all', itemId: cert.id })
+                          }
+                          className="text-left hover:text-[#E5372B] transition-colors cursor-pointer"
+                        >
+                          {cert.title[lang]}
+                        </button>
+                      </h3>
+                      <p className="text-xs text-[#55575A]">{cert.issuer}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-[#0B0B0C]/12 pt-2.5">
+                    <button
+                      type="button"
+                      onMouseEnter={() =>
+                        onPlaySound?.('hover-button', {
+                          sceneIndex: idx,
+                          fromUserGesture: false,
+                        })
+                      }
+                      onClick={() =>
+                        onOpenCredentialsVault({ kind: 'all', itemId: cert.id })
+                      }
+                      className="font-osd-nor text-[16px] leading-none tracking-[0.06em] text-[#0B0B0C] hover:text-[#E5372B] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {lang === 'vi' ? 'XEM CHI TIẾT' : 'INSPECT'}
+                    </button>
+
+                    {cert.verifyUrl ? (
+                      <a
+                        href={cert.verifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onMouseEnter={() =>
+                          onPlaySound?.('hover-button', { fromUserGesture: false })
+                        }
+                        className="inline-flex items-center gap-0.5 font-osd-nor text-[16px] leading-none tracking-[0.06em] text-[#55575A] hover:text-[#E5372B] transition-colors whitespace-nowrap"
+                      >
+                        <span>VERIFY</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="font-osd-nor text-[14px] leading-none tracking-[0.05em] text-[#55575A]/80">
+                        {cert.domain.toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </ScrollReveal>
+
           <AwardCursorPreview
             ref={awardPreviewRef}
             activeAward={hoveredAward}

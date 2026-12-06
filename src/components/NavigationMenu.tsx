@@ -41,6 +41,7 @@ interface NavigationMenuProps {
   onJumpToScene: (sceneId: string, isFinalScene?: boolean) => void;
   onJumpToArchive: (sectionId?: string) => void;
   onOpenCv: () => void;
+  onOpenCredentialsVault?: () => void;
 }
 
 const EASE_CURTAIN = [0.22, 1, 0.36, 1] as const;
@@ -153,6 +154,7 @@ export function NavigationMenu({
   onJumpToScene,
   onJumpToArchive,
   onOpenCv,
+  onOpenCredentialsVault,
 }: NavigationMenuProps) {
   const { owner, projects, awards, storyScenes, brandSwatches, ui } =
     getPortfolioContent(lang);
@@ -628,24 +630,48 @@ export function NavigationMenu({
                         <p className="text-sm text-[#A7ABA6]">
                           {owner.education} ({owner.gpa}) · {owner.leadership}
                         </p>
-                        <motion.button
-                          type="button"
-                          whileHover={{ x: 3 }}
-                          whileTap={{ scale: 0.97 }}
-                          onMouseEnter={() =>
-                            onPlaySound?.('hover-button', {
-                              sceneIndex: 1,
-                              fromUserGesture: false,
-                            })
-                          }
-                          onClick={() => {
-                            onClose();
-                            onJumpToArchive('awards');
-                          }}
-                          className="border-b border-[#E9E7E0] pb-0.5 font-osd-nor text-[19px] tracking-[0.06em] text-[#E9E7E0] hover:border-[#E5372B] hover:text-[#E5372B] transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          {copy.awardsAction}
-                        </motion.button>
+                        <div className="flex flex-wrap items-center gap-5">
+                          {onOpenCredentialsVault && (
+                            <motion.button
+                              type="button"
+                              whileHover={{ x: 3 }}
+                              whileTap={{ scale: 0.97 }}
+                              onMouseEnter={() =>
+                                onPlaySound?.('hover-button', {
+                                  sceneIndex: 0,
+                                  fromUserGesture: false,
+                                })
+                              }
+                              onClick={() => {
+                                onClose();
+                                onOpenCredentialsVault();
+                              }}
+                              className="border-b border-[#E5372B] pb-0.5 font-osd-nor text-[19px] tracking-[0.06em] text-[#E5372B] hover:border-[#E9E7E0] hover:text-[#E9E7E0] transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              {lang === 'vi'
+                                ? 'MỞ KHO CHỨNG CHỈ ↗'
+                                : 'OPEN CREDENTIALS VAULT ↗'}
+                            </motion.button>
+                          )}
+                          <motion.button
+                            type="button"
+                            whileHover={{ x: 3 }}
+                            whileTap={{ scale: 0.97 }}
+                            onMouseEnter={() =>
+                              onPlaySound?.('hover-button', {
+                                sceneIndex: 1,
+                                fromUserGesture: false,
+                              })
+                            }
+                            onClick={() => {
+                              onClose();
+                              onJumpToArchive('awards');
+                            }}
+                            className="border-b border-[#E9E7E0] pb-0.5 font-osd-nor text-[19px] tracking-[0.06em] text-[#E9E7E0] hover:border-[#E5372B] hover:text-[#E5372B] transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            {copy.awardsAction}
+                          </motion.button>
+                        </div>
                       </motion.div>
                     </motion.div>
                   )}

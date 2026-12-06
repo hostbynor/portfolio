@@ -10,6 +10,8 @@ import { getPortfolioContent } from './data/portfolioData';
 import type { ProjectItem } from './data/portfolioData';
 import { computeBackToTopDockGeometry } from './utils/storyMath';
 import type { BackToTopMode } from './utils/storyMath';
+import { computeScrollLockCompensation } from './utils/scrollLock';
+import { useScrollInertia } from './hooks/useScrollInertia';
 import { useScrollTactile } from './hooks/useScrollTactile';
 import {
   AmbientBgmEngine,
@@ -42,8 +44,10 @@ import {
   isAudioPlaybackActive,
 } from './utils/faviconRec';
 import type { FaviconRecAnimator } from './utils/faviconRec';
+import type { CredentialKindFilter } from './utils/credentials';
 import { ArchiveSection } from './components/ArchiveSection';
 import { BootLoader } from './components/BootLoader';
+import { CredentialsVaultModal } from './components/CredentialsVaultModal';
 import { CvPreviewModal } from './components/CvPreviewModal';
 import { NavigationMenu } from './components/NavigationMenu';
 import type { MenuTabId } from './components/NavigationMenu';
@@ -148,6 +152,11 @@ export default function App() {
   const [menuTab, setMenuTab] = useState<MenuTabId>('projects');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [cvOpen, setCvOpen] = useState(false);
+  const [vaultState, setVaultState] = useState<{
+    open: boolean;
+    itemId: string | null;
+    kind: CredentialKindFilter;
+  }>({ open: false, itemId: null, kind: 'all' });
   const [storyIsLit, setStoryIsLit] = useState(false);
   const [backToTopMode, setBackToTopMode] = useState<BackToTopMode>('hidden');
   const storyIsLitRef = useRef(false);
@@ -238,12 +247,20 @@ export default function App() {
     });
   }
 
-  const anyOverlayOpen = menuOpen || Boolean(selectedProject) || cvOpen;
+  const anyOverlayOpen =
+    menuOpen || Boolean(selectedProject) || cvOpen || vaultState.open;
   anyOverlayOpenRef.current = anyOverlayOpen;
   bootVisibleRef.current = bootVisible;
 
+  const scrollEnhancementsEnabled =
+    !calm && !anyOverlayOpen && !bootVisible && route.kind === 'home';
+
+  useScrollInertia({
+    enabled: scrollEnhancementsEnabled,
+  });
+
   const { impulse: tactileImpulse } = useScrollTactile({
-    enabled: !calm && !anyOverlayOpen && !bootVisible && route.kind === 'home',
+    enabled: scrollEnhancementsEnabled,
     snapSelector: '#story section[data-name], #archive section[id]',
   });
 
@@ -618,13 +635,40 @@ export default function App() {
     });
   }, [tactileImpulse, soundMuted]);
 
-  // Centralized scroll lock prevents overlay transitions from fighting each other or causing layout jumps
-  useEffect(() => {
+  // Centralized zero-shift scroll lock: preserves scrollbar gutter and applies exact fallback padding if a browser collapses it
+  useLayoutEffect(() => {
     if (!anyOverlayOpen) return;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    const prevPaddingRight = root.style.paddingRight;
+    const prevComp = root.style.getPropertyValue('--nor-scrollbar-comp');
+
+    const beforeClientWidth = root.clientWidth;
+    const innerWidth = window.innerWidth;
+    root.style.overflow = 'hidden';
+    const afterClientWidth = root.clientWidth;
+
+    const { needsCompensation, compensationPx } = computeScrollLockCompensation(
+      beforeClientWidth,
+      afterClientWidth,
+      innerWidth
+    );
+
+    if (needsCompensation) {
+      root.style.paddingRight = `${compensationPx}px`;
+      root.style.setProperty('--nor-scrollbar-comp', `${compensationPx}px`);
+    } else {
+      root.style.setProperty('--nor-scrollbar-comp', '0px');
+    }
+
     return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
+      root.style.overflow = prevOverflow;
+      root.style.paddingRight = prevPaddingRight;
+      if (prevComp) {
+        root.style.setProperty('--nor-scrollbar-comp', prevComp);
+      } else {
+        root.style.removeProperty('--nor-scrollbar-comp');
+      }
     };
   }, [anyOverlayOpen]);
 
@@ -638,7 +682,7 @@ export default function App() {
     const archiveEl =
       document.getElementById('projects') ?? document.querySelector('main');
 
-    const viewportWidth = window.innerWidth;
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
     const viewportHeight = window.innerHeight;
     const edgeInset = viewportWidth >= 640 ? 20 : 12;
     const bottomInset = 16;
@@ -1009,6 +1053,23 @@ export default function App() {
     playSound('modal-open');
   }, [playSound]);
 
+  const handleOpenCredentialsVault = useCallback(
+    (options?: { itemId?: string | null; kind?: CredentialKindFilter }) => {
+      setVaultState({
+        open: true,
+        itemId: options?.itemId ?? null,
+        kind: options?.kind ?? 'all',
+      });
+      playSound('modal-open');
+    },
+    [playSound]
+  );
+
+  const handleCloseCredentialsVault = useCallback(() => {
+    setVaultState((prev) => ({ ...prev, open: false }));
+    playSound('modal-close');
+  }, [playSound]);
+
   const langRef = useRef(lang);
   langRef.current = lang;
 
@@ -1122,7 +1183,7 @@ export default function App() {
             if (!anyOverlayOpen) playSound('hover-button', { fromUserGesture: false });
           }}
           onClick={handleOpenMenu}
-          className={`fixed left-1/2 top-[calc(env(safe-area-inset-top,0px)+10px)] z-40 -translate-x-1/2 border border-[#A7ABA6] bg-[#0B0B0C] px-2.5 sm:px-3.5 py-2 font-osd-nor text-[18px] sm:text-[20px] leading-none tracking-[0.06em] text-[#E9E7E0] hover:border-[#E5372B] hover:text-[#E5372B] transition-colors cursor-pointer whitespace-nowrap no-print ${
+          className={`fixed left-[calc(50%-var(--nor-scrollbar-comp,0px)/2)] top-[calc(env(safe-area-inset-top,0px)+10px)] z-40 -translate-x-1/2 border border-[#A7ABA6] bg-[#0B0B0C] px-2.5 sm:px-3.5 py-2 font-osd-nor text-[18px] sm:text-[20px] leading-none tracking-[0.06em] text-[#E9E7E0] hover:border-[#E5372B] hover:text-[#E5372B] transition-colors cursor-pointer whitespace-nowrap no-print ${
             anyOverlayOpen ? 'pointer-events-none' : ''
           }`}
         >
@@ -1132,7 +1193,7 @@ export default function App() {
         {/* Fixed top-right Y2K camcorder controls: Language + Unified Sound Control */}
         <div
           ref={mixerContainerRef}
-          className={`fixed right-[12px] sm:right-[20px] top-[calc(env(safe-area-inset-top,0px)+10px)] z-40 flex flex-col items-end no-print ${
+          className={`fixed right-[calc(12px+var(--nor-scrollbar-comp,0px))] sm:right-[calc(20px+var(--nor-scrollbar-comp,0px))] top-[calc(env(safe-area-inset-top,0px)+10px)] z-40 flex flex-col items-end no-print ${
             anyOverlayOpen ? 'pointer-events-none' : ''
           }`}
         >
@@ -1411,6 +1472,7 @@ export default function App() {
             <StoryStage
               lang={lang}
               calm={calm}
+              bootDone={!bootVisible}
               tactileImpulse={tactileImpulse}
               onToggleCalm={handleToggleCalm}
               onJumpToArchive={handleJumpToArchive}
@@ -1427,6 +1489,7 @@ export default function App() {
               tactileImpulse={tactileImpulse}
               onSelectProject={handleSelectProject}
               onOpenCv={handleOpenCv}
+              onOpenCredentialsVault={handleOpenCredentialsVault}
               onJumpToTop={handleJumpToTop}
               onPlaySound={playSound}
             />
@@ -1536,6 +1599,7 @@ export default function App() {
           onJumpToScene={handleJumpToScene}
           onJumpToArchive={handleJumpToArchive}
           onOpenCv={handleOpenCv}
+          onOpenCredentialsVault={handleOpenCredentialsVault}
         />
 
         {/* Project Case Study & Subdomain Preview Dialog */}
@@ -1552,6 +1616,17 @@ export default function App() {
           lang={lang}
           onToggleLang={handleToggleLang}
           onClose={handleCloseCv}
+          onPlaySound={playSound}
+        />
+
+        {/* Full Credentials, Coursera Certificates & Awards Vault Dialog */}
+        <CredentialsVaultModal
+          open={vaultState.open}
+          lang={lang}
+          initialItemId={vaultState.itemId}
+          initialKind={vaultState.kind}
+          onToggleLang={handleToggleLang}
+          onClose={handleCloseCredentialsVault}
           onPlaySound={playSound}
         />
       </div>
