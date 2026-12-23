@@ -52,7 +52,7 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
 
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center -mt-4">
           <img
-            src="/img/logo-portfolio-white.webp"
+            src="/img/nor-logo-white.webp"
             alt="Portfolio XP"
             className="w-48 sm:w-56 md:w-64 h-auto mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.22)]"
           />
@@ -88,7 +88,7 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
       >
         <div className="flex flex-col items-center justify-center -mt-6">
           <img
-            src="/img/logo-portfolio-white.webp"
+            src="/img/nor-logo-white.webp"
             alt="Portfolio XP"
             className="w-56 sm:w-72 md:w-80 h-auto mb-10"
           />
@@ -122,7 +122,7 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
 
       <div className="flex-1 flex items-center justify-center px-6">
         <img
-          src="/img/logo-portfolio-black.webp"
+          src="/img/nor-logo-black.webp"
           alt="Portfolio XP Loading"
           className="w-56 sm:w-72 md:w-80 h-auto -mt-4"
         />

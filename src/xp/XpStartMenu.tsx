@@ -28,7 +28,7 @@ export function XpStartMenu({
       <div className="xp-start-header h-14 px-2.5 flex items-center gap-2.5">
         <div className="w-11 h-11 rounded-[4px] border-2 border-white/90 overflow-hidden shadow shrink-0 bg-[#1442A7]">
           <img
-            src="/img/profile-picture.webp"
+            src="/img/nor-avatar.webp"
             alt="Trần Nhật Phúc (Nor)"
             className="w-full h-full object-cover"
           />

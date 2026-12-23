@@ -3,9 +3,9 @@ import { preloadDeskSounds } from './soundEngine';
 
 const XP_CHROME_TIER1_ASSETS: readonly string[] = [
   '/img/office-picture.webp',
-  '/img/logo-portfolio-white.webp',
-  '/img/logo-portfolio-black.webp',
-  '/img/profile-picture.webp',
+  '/img/nor-logo-white.webp',
+  '/img/nor-logo-black.webp',
+  '/img/nor-avatar.webp',
   '/img/icons/windows-icon.webp',
   '/img/icons/windows-header-window-icon.webp',
   '/img/icons/shutdown-icon.webp',
