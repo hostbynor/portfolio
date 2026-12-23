@@ -24,7 +24,7 @@ export interface DevicePerformanceProfile {
 
 const SOFTWARE_GL_RE = /SwiftShader|llvmpipe|Software|Microsoft Basic Render/i;
 const LOW_END_GPU_RE =
-  /Intel\(R\)\s+(HD|UHD)\s+Graphics\s+(4|5|6)\d\d|Mali-(4|T|G3|G51|G52)|Adreno\s*\(TM\)\s*(3|4|5|61\d)|PowerVR|Apple\s+A(9|10|11)\b/i;
+  /Intel\(R\)\s+(HD|UHD|Iris)|Intel\s+(HD|UHD|Iris)|Mali-(4|T|G3|G51|G52|G57|G68)|Adreno\s*\(TM\)\s*(3|4|5|6[0-4]\d)|PowerVR|Apple\s+A(9|10|11|12|13)\b|Radeon\s+(Vega|Graphics)\b/i;
 
 /**
  * Classifies the runtime GPU / CPU tier so weak devices run smoothly while

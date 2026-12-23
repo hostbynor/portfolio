@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildContactMailtoUrl,
   canExplorerGoBack,
   canExplorerGoForward,
   closeWindowEntry,
@@ -47,13 +48,13 @@ test('explorer history supports back, forward, duplicate suppression, and forwar
   assert.equal(canExplorerGoForward(h), false);
 
   // Opening first item enables Back, Forward remains disabled
-  h = pushExplorerHistory(h, 'pangaia');
-  assert.equal(getExplorerCurrent(h), 'pangaia');
+  h = pushExplorerHistory(h, 'hostbynor-platform');
+  assert.equal(getExplorerCurrent(h), 'hostbynor-platform');
   assert.equal(canExplorerGoBack(h), true);
   assert.equal(canExplorerGoForward(h), false);
 
   // Pushing identical item is a no-op
-  const same = pushExplorerHistory(h, 'pangaia');
+  const same = pushExplorerHistory(h, 'hostbynor-platform');
   assert.equal(same, h);
 
   // Going Back returns to root and enables Forward
@@ -62,24 +63,24 @@ test('explorer history supports back, forward, duplicate suppression, and forwar
   assert.equal(canExplorerGoBack(h), false);
   assert.equal(canExplorerGoForward(h), true);
 
-  // Going Forward returns to pangaia
+  // Going Forward returns to hostbynor-platform
   h = goExplorerForward(h);
-  assert.equal(getExplorerCurrent(h), 'pangaia');
+  assert.equal(getExplorerCurrent(h), 'hostbynor-platform');
   assert.equal(canExplorerGoBack(h), true);
   assert.equal(canExplorerGoForward(h), false);
 
   // Going Back then navigating to a new item discards stale forward branch
   h = goExplorerBack(h);
-  h = pushExplorerHistory(h, 'clench');
-  assert.equal(getExplorerCurrent(h), 'clench');
+  h = pushExplorerHistory(h, 'kaiwatube');
+  assert.equal(getExplorerCurrent(h), 'kaiwatube');
   assert.equal(canExplorerGoBack(h), true);
   assert.equal(canExplorerGoForward(h), false);
 
-  // Back then Forward steps cleanly between root and clench
+  // Back then Forward steps cleanly between root and kaiwatube
   h = goExplorerBack(h);
   assert.equal(getExplorerCurrent(h), null);
   h = goExplorerForward(h);
-  assert.equal(getExplorerCurrent(h), 'clench');
+  assert.equal(getExplorerCurrent(h), 'kaiwatube');
 });
 
 test('minesweeper safe placement avoids first-click cell and flood-fills empty region', () => {
@@ -111,11 +112,15 @@ test('minesweeper flag cycles none -> flag -> question -> none', () => {
   assert.equal(board[4].questioned, false);
 });
 
-test('terminal commands support EN and VI plus sudo rm -rf / trigger', () => {
+test('terminal commands support EN and VI, HostByNor identity, and sudo rm -rf / trigger', () => {
   const helpEn = evaluateTerminalCommand('help', 'en');
   assert.match(helpEn.output, /Available commands/);
   const helpVi = evaluateTerminalCommand('help', 'vi');
   assert.match(helpVi.output, /Các lệnh hỗ trợ/);
+
+  assert.match(evaluateTerminalCommand('dir', 'en').output, /\\Nor/);
+  assert.match(evaluateTerminalCommand('ipconfig', 'en').output, /hostbynor\.local/);
+  assert.match(evaluateTerminalCommand('systeminfo', 'en').output, /Arch Linux \/ K3s/);
 
   const meme = evaluateTerminalCommand('sudo rm -rf /', 'en');
   assert.equal(meme.triggerRestart, true);
@@ -124,9 +129,20 @@ test('terminal commands support EN and VI plus sudo rm -rf / trigger', () => {
   assert.equal(clr.clear, true);
 });
 
-test('email validation and duration formatting work cleanly', () => {
-  assert.equal(validateContactEmail('paul@example.com'), true);
+test('email validation, mailto builder, and duration formatting work cleanly', () => {
+  assert.equal(validateContactEmail('noir.phuc@gmail.com'), true);
   assert.equal(validateContactEmail('invalid-email'), false);
+
+  const mailto = buildContactMailtoUrl(
+    'noir.phuc@gmail.com',
+    'K3s Setup',
+    'Hello Nor',
+    'client@example.com',
+  );
+  assert.ok(mailto.startsWith('mailto:noir.phuc@gmail.com?'));
+  assert.match(mailto, /subject=K3s%20Setup/);
+  assert.match(mailto, /From%3A%20client%40example\.com/);
+
   assert.equal(formatDurationMs(127640), '2:07');
   assert.equal(formatDurationMs(62589), '1:02');
 });

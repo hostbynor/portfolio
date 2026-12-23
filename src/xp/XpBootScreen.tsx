@@ -105,7 +105,7 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
         <div className="absolute inset-x-0 bottom-8 sm:bottom-12 px-8 sm:px-14 flex items-center justify-between gap-6 text-white">
           <h1 className="text-sm sm:text-lg md:text-xl font-normal">{welcomeText}</h1>
           <h2 className="text-base sm:text-xl md:text-2xl tracking-tight font-semibold">
-            UnMugViolet
+            HostByNor
           </h2>
         </div>
       </section>

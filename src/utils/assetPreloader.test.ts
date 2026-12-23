@@ -29,9 +29,13 @@ test('Tier 2 XP assets do not overlap Tier 1, have no duplicates, and exclude he
     assert.equal(tier1Set.has(url), false, `Tier 2 overlaps Tier 1: ${url}`);
     assert.equal(/\.(mp4|webm)$/i.test(url), false, `Tier 2 must not preload videos: ${url}`);
   }
-  assert.ok(tier2.includes('/img/icons/cv/paul-jaguin-photo-cv.webp'));
+  assert.ok(tier2.includes('/img/icons/cv/tran-nhat-phuc-cv.webp'));
   assert.ok(tier2.includes('/img/icons/minesweeper/smile.webp'));
   assert.ok(tier2.includes('/img/icons/pictures/carroussel/paris.webp'));
+
+  // Ensure the only Tier 2 CV asset is the updated portrait
+  const tier2CvAssets = tier2.filter((u) => u.includes('/icons/cv/'));
+  assert.deepEqual(tier2CvAssets, ['/img/icons/cv/tran-nhat-phuc-cv.webp']);
 });
 
 test('Every preloaded Tier 1 and Tier 2 asset exists on disk under public/', () => {

@@ -57,14 +57,6 @@ export function XpClippy({ lang }: XpClippyProps) {
           >
             {t.clippyStar}
           </a>
-          <a
-            href={PORTFOLIO_PROFILE.coffeeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="xp-classic-btn text-[11px] text-center py-1 px-2 text-black no-underline"
-          >
-            {t.clippyCoffee}
-          </a>
         </div>
 
         <button

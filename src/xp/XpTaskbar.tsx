@@ -208,7 +208,7 @@ export function XpTaskbar({
           </div>
         )}
 
-        {/* Classic Windows XP Vertical Volume Control Popup (exact UnMugViolet/portfolio style) */}
+        {/* Classic Windows XP Vertical Volume Control Popup */}
         {showVolPop && (
           <div className="absolute bottom-[30px] right-2 w-[98px] rounded-t-[6px] overflow-hidden bg-[#0831D9] p-[2px] shadow-[2px_3px_10px_rgba(0,0,0,0.45)] z-[140]">
             <div className="xp-titlebar-active h-[22px] px-1.5 flex items-center gap-1.5 text-white text-[11px] font-bold">

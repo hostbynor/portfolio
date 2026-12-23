@@ -50,12 +50,6 @@ class RoundedBoxGeometry extends THREE.BoxGeometry {
     super(1, 1, 1, seg, seg, seg);
     if (seg === 1) return;
 
-    const nonIdx = this.toNonIndexed();
-    this.index = null;
-    this.attributes.position = nonIdx.attributes.position;
-    this.attributes.normal = nonIdx.attributes.normal;
-    this.attributes.uv = nonIdx.attributes.uv;
-
     const pos = new THREE.Vector3();
     const norm = new THREE.Vector3();
     const half = new THREE.Vector3(width, height, depth).divideScalar(2).subScalar(r);
@@ -179,24 +173,29 @@ export function buildWorkspaceScene(
   const makeToon = (color: string, extra: THREE.MeshToonMaterialParameters = {}) =>
     trackMat(new THREE.MeshToonMaterial({ color, gradientMap: toonGrad, ...extra }));
 
+  // Share identical MeshToonMaterial instances so static batching collapses more draw calls
+  const paperToonMat = makeToon(PAPER_HEX);
+  const whiteToonMat = makeToon(WHITE_HEX);
+  const darkToonMat = makeToon('#062d83');
+
   const mat = {
-    desktop: makeToon(PAPER_HEX),
+    desktop: paperToonMat,
     cabinet: makeToon('#ddd8c6'),
     handle: makeToon('#b9cae7'),
     bezel: makeToon('#0a42ae'),
     steel: makeToon('#c4cfdf'),
-    ivory: makeToon(WHITE_HEX),
-    plastic: makeToon(PAPER_HEX),
+    ivory: whiteToonMat,
+    plastic: paperToonMat,
     ivoryDark: makeToon('#c6d0de'),
-    key: makeToon(PAPER_HEX),
+    key: paperToonMat,
     keyAccent: makeToon('#91acda'),
-    dark: makeToon('#062d83'),
-    ceramic: makeToon(PAPER_HEX),
-    pot: makeToon(PAPER_HEX),
-    soil: makeToon('#062d83'),
-    stem: makeToon(PAPER_HEX),
+    dark: darkToonMat,
+    ceramic: paperToonMat,
+    pot: paperToonMat,
+    soil: darkToonMat,
+    stem: paperToonMat,
     leaf: makeToon(PAPER_HEX, { side: THREE.DoubleSide }),
-    paper: makeToon(WHITE_HEX),
+    paper: whiteToonMat,
     inkLine: trackMat(new THREE.MeshBasicMaterial({ color: INK_HEX, fog: false })),
     inkSoft: trackMat(
       new THREE.MeshBasicMaterial({
@@ -221,31 +220,47 @@ export function buildWorkspaceScene(
     ),
   };
 
-  // Distance-adaptive inverted-hull ink outline shader (keeps hairline outlines crisp at any zoom)
-  const inkCache = new Map<string, THREE.MeshBasicMaterial>();
-  const getInkShell = (thickness: number): THREE.MeshBasicMaterial => {
-    const key = thickness.toFixed(4);
-    if (!inkCache.has(key)) {
-      const shellMat = trackMat(
-        new THREE.MeshBasicMaterial({
-          color: INK_HEX,
-          side: THREE.BackSide,
-          fog: false,
-        }),
+  // Single unified distance-adaptive inverted-hull ink outline shader (per-vertex aInkThickness
+  // preserves exact per-part outline widths while compiling 1 GPU shader program instead of 14
+  // and allowing all static ink shells in a group to batch into 1 draw call!)
+  const unifiedInkShellMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: INK_HEX,
+      side: THREE.BackSide,
+      fog: false,
+    }),
+  );
+  unifiedInkShellMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+         attribute float aInkThickness;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+         float inkDepth = -(modelViewMatrix * vec4(transformed, 1.0)).z;
+         transformed += normalize(normal) * aInkThickness
+           * clamp(inkDepth / 3.0, 0.2, 1.6);`,
       );
-      shellMat.onBeforeCompile = (shader) => {
-        shader.vertexShader = shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-           float inkDepth = -(modelViewMatrix * vec4(transformed, 1.0)).z;
-           transformed += normalize(normal) * ${thickness.toFixed(5)}
-             * clamp(inkDepth / 3.0, 0.2, 1.6);`,
-        );
-      };
-      shellMat.customProgramCacheKey = () => `ink-shell-${key}`;
-      inkCache.set(key, shellMat);
+  };
+  unifiedInkShellMat.customProgramCacheKey = () => 'ink-shell-unified';
+
+  const attachInkThickness = (
+    sourceGeo: THREE.BufferGeometry,
+    thickness: number,
+  ): THREE.BufferGeometry => {
+    const existing = sourceGeo.getAttribute('aInkThickness');
+    if (existing && Math.abs(existing.getX(0) - thickness) < 1e-6) {
+      return sourceGeo;
     }
-    return inkCache.get(key)!;
+    const geo = existing ? trackGeo(sourceGeo.clone()) : sourceGeo;
+    const count = geo.getAttribute('position').count;
+    const arr = new Float32Array(count);
+    arr.fill(thickness);
+    geo.setAttribute('aInkThickness', new THREE.BufferAttribute(arr, 1));
+    return geo;
   };
 
   const addMesh = (
@@ -268,7 +283,8 @@ export function buildWorkspaceScene(
   };
 
   const addInkShell = (mesh: THREE.Mesh, thickness = 0.0022): THREE.Mesh => {
-    const outline = new THREE.Mesh(mesh.geometry, getInkShell(thickness));
+    const outlineGeo = attachInkThickness(mesh.geometry, thickness);
+    const outline = new THREE.Mesh(outlineGeo, unifiedInkShellMat);
     outline.position.copy(mesh.position);
     outline.rotation.copy(mesh.rotation);
     outline.scale.copy(mesh.scale);
@@ -286,10 +302,11 @@ export function buildWorkspaceScene(
     material: THREE.Material,
     radius = 0.004,
     outlineThickness = 0.0022,
+    segments = 2,
   ): THREE.Mesh => {
     const m = addMesh(
       parent,
-      new RoundedBoxGeometry(size[0], size[1], size[2], 2, radius),
+      new RoundedBoxGeometry(size[0], size[1], size[2], segments, radius),
       material,
       pos,
     );
@@ -308,7 +325,7 @@ export function buildWorkspaceScene(
   // 1. CIRCULAR CREAM FLOOR ISLAND (default MeshToonMaterial receiving crisp real cobalt shadows)
   const floorDisc = addMesh(
     scene,
-    new THREE.CircleGeometry(1.42, 96),
+    new THREE.CircleGeometry(1.42, 72),
     trackMat(new THREE.MeshToonMaterial({ color: PAPER_HEX })),
     [0.53, 0.029, 0.15],
     [-Math.PI / 2, 0, 0],
@@ -375,16 +392,16 @@ export function buildWorkspaceScene(
     const stepY = 0.132;
     for (let i = 0; i < drawerCount; i++) {
       const dy = startY + i * stepY;
-      addRBox(ped, [0.286, 0.114, 0.014], [cx, dy, 0.239], mat.desktop, 0.002, 0.0018);
+      addRBox(ped, [0.286, 0.114, 0.014], [cx, dy, 0.239], mat.desktop, 0.002, 0.0018, 1);
 
       // Slim rectangular metal pull handle (top bar + bottom bar + side brackets)
       const pullW = 0.058;
       const pullH = 0.024;
       const pullZ = 0.252;
-      addRBox(ped, [pullW, 0.005, 0.007], [cx, dy + pullH / 2, pullZ], mat.handle, 0.001, 0.001);
-      addRBox(ped, [pullW, 0.005, 0.007], [cx, dy - pullH / 2, pullZ], mat.handle, 0.001, 0.001);
-      addRBox(ped, [0.005, pullH, 0.007], [cx - pullW / 2 + 0.0025, dy, pullZ], mat.handle, 0.001, 0.0009);
-      addRBox(ped, [0.005, pullH, 0.007], [cx + pullW / 2 - 0.0025, dy, pullZ], mat.handle, 0.001, 0.0009);
+      addRBox(ped, [pullW, 0.005, 0.007], [cx, dy + pullH / 2, pullZ], mat.handle, 0.001, 0.001, 1);
+      addRBox(ped, [pullW, 0.005, 0.007], [cx, dy - pullH / 2, pullZ], mat.handle, 0.001, 0.001, 1);
+      addRBox(ped, [0.005, pullH, 0.007], [cx - pullW / 2 + 0.0025, dy, pullZ], mat.handle, 0.001, 0.0009, 1);
+      addRBox(ped, [0.005, pullH, 0.007], [cx + pullW / 2 - 0.0025, dy, pullZ], mat.handle, 0.001, 0.0009, 1);
     }
   };
   buildPedestal(-0.02, 'left');
@@ -500,7 +517,7 @@ export function buildWorkspaceScene(
   const seatW = 0.418;
   const seatH = 0.036;
   const seatD = 0.388;
-  const seatGeo = new RoundedBoxGeometry(seatW, seatH, seatD, 7, 0.016);
+  const seatGeo = new RoundedBoxGeometry(seatW, seatH, seatD, 5, 0.016);
   const sp = seatGeo.attributes.position;
   for (let i = 0; i < sp.count; i++) {
     const vx = sp.getX(i);
@@ -526,7 +543,7 @@ export function buildWorkspaceScene(
   const backW = 0.434;
   const backH = 0.204;
   const backT = 0.044;
-  const backGeo = new RoundedBoxGeometry(backW, backH, backT, 10, 0.020);
+  const backGeo = new RoundedBoxGeometry(backW, backH, backT, 6, 0.020);
   const bp = backGeo.attributes.position;
   for (let i = 0; i < bp.count; i++) {
     const vx = bp.getX(i);
@@ -752,7 +769,10 @@ export function buildWorkspaceScene(
   const { geo: crtHousingGeo, outerHull: crtOutlineGeo } = buildRecessedCrtHousing();
   addMesh(crtGroup, crtHousingGeo, mat.ivory);
   trackGeo(crtOutlineGeo);
-  const crtOuterInk = new THREE.Mesh(crtOutlineGeo, getInkShell(0.0024));
+  const crtOuterInk = new THREE.Mesh(
+    attachInkThickness(crtOutlineGeo, 0.0024),
+    unifiedInkShellMat,
+  );
   crtOuterInk.castShadow = false;
   crtOuterInk.receiveShadow = false;
   crtOuterInk.raycast = () => {};
@@ -1412,64 +1432,122 @@ export function buildWorkspaceScene(
   poolCenter.y = POOL_PLANE_Y;
 
   const conePositions = new Float32Array((BEAM_SEGMENTS + 1) * 2 * 3);
+  const coneNormals = new Float32Array((BEAM_SEGMENTS + 1) * 2 * 3);
   const coneUvs = new Float32Array((BEAM_SEGMENTS + 1) * 2 * 2);
   const coneIndices: number[] = [];
 
   for (let i = 0; i <= BEAM_SEGMENTS; i++) {
+    const theta = (i / BEAM_SEGMENTS) * Math.PI * 2;
     const u = i / BEAM_SEGMENTS;
     const rPt = rimWorldPts[i];
     const hPt = deskHitPts[i];
     const vTop = i * 2;
     const vBot = i * 2 + 1;
 
+    // Seamless analytical outward surface normal perpendicular to the cone wall (zero UV-seam crease)
+    const radialDir = new THREE.Vector3(Math.cos(theta), 0, Math.sin(theta))
+      .applyQuaternion(shadeWorldQuat)
+      .normalize();
+    const wallNormal = radialDir.clone().addScaledVector(beamAxis, -SPREAD_TAN).normalize();
+
     conePositions[vTop * 3] = rPt.x;
     conePositions[vTop * 3 + 1] = rPt.y;
     conePositions[vTop * 3 + 2] = rPt.z;
+    coneNormals[vTop * 3] = wallNormal.x;
+    coneNormals[vTop * 3 + 1] = wallNormal.y;
+    coneNormals[vTop * 3 + 2] = wallNormal.z;
     coneUvs[vTop * 2] = u;
     coneUvs[vTop * 2 + 1] = 1;
 
     conePositions[vBot * 3] = hPt.x;
     conePositions[vBot * 3 + 1] = hPt.y;
     conePositions[vBot * 3 + 2] = hPt.z;
+    coneNormals[vBot * 3] = wallNormal.x;
+    coneNormals[vBot * 3 + 1] = wallNormal.y;
+    coneNormals[vBot * 3 + 2] = wallNormal.z;
     coneUvs[vBot * 2] = u;
     coneUvs[vBot * 2 + 1] = 0;
 
     if (i < BEAM_SEGMENTS) {
       const nextTop = (i + 1) * 2;
       const nextBot = (i + 1) * 2 + 1;
-      coneIndices.push(vTop, vBot, nextBot, vTop, nextBot, nextTop);
+      // Outward-facing winding for single-layer FrontSide volumetric envelope
+      coneIndices.push(vTop, nextBot, vBot, vTop, nextTop, nextBot);
     }
   }
 
   const clippedConeGeo = trackGeo(new THREE.BufferGeometry());
   clippedConeGeo.setAttribute('position', new THREE.BufferAttribute(conePositions, 3));
+  clippedConeGeo.setAttribute('normal', new THREE.BufferAttribute(coneNormals, 3));
   clippedConeGeo.setAttribute('uv', new THREE.BufferAttribute(coneUvs, 2));
   clippedConeGeo.setIndex(coneIndices);
-  clippedConeGeo.computeVertexNormals();
 
-  // Crisp translucent volumetric beam matching the reference's airy blue-white gradient
-  const beamCanvas = document.createElement('canvas');
-  beamCanvas.width = 4;
-  beamCanvas.height = 64;
-  const beamCtx = beamCanvas.getContext('2d')!;
-  const bGrad = beamCtx.createLinearGradient(0, 0, 0, 64);
-  bGrad.addColorStop(0, 'rgba(235, 244, 255, 0.34)');
-  bGrad.addColorStop(0.55, 'rgba(220, 236, 255, 0.19)');
-  bGrad.addColorStop(0.92, 'rgba(218, 234, 255, 0.08)');
-  bGrad.addColorStop(1, 'rgba(218, 234, 255, 0.0)');
-  beamCtx.fillStyle = bGrad;
-  beamCtx.fillRect(0, 0, 4, 64);
-  const beamTex = trackTex(new THREE.CanvasTexture(beamCanvas));
-  beamTex.colorSpace = THREE.SRGBColorSpace;
-
-  const BASE_BEAM_OPACITY = 0.96;
+  // Soft-edged volumetric beam shader: feathers grazing silhouette edges (Fresnel) and
+  // dissolves naturally when looking straight down the beam (e.g. CV/paper close-up view)
+  const BASE_BEAM_OPACITY = 0.44;
   const beamMat = trackMat(
-    new THREE.MeshBasicMaterial({
-      map: beamTex,
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uColorTop: { value: new THREE.Color('#ebf4ff') },
+        uColorBottom: { value: new THREE.Color('#daeaff') },
+        uBeamAxis: { value: beamAxis.clone() },
+        uOpacity: { value: BASE_BEAM_OPACITY },
+      },
+      vertexShader: /* glsl */ `
+        varying float vHeight;
+        varying vec3 vViewNormal;
+        varying vec3 vViewPos;
+        varying vec3 vWorldPos;
+
+        void main() {
+          vHeight = uv.y;
+          vViewNormal = normalize(normalMatrix * normal);
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldPos = worldPos.xyz;
+          vec4 mvPos = viewMatrix * worldPos;
+          vViewPos = mvPos.xyz;
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColorTop;
+        uniform vec3 uColorBottom;
+        uniform vec3 uBeamAxis;
+        uniform float uOpacity;
+
+        varying float vHeight;
+        varying vec3 vViewNormal;
+        varying vec3 vViewPos;
+        varying vec3 vWorldPos;
+
+        void main() {
+          // Smooth vertical falloff: brightest at shade rim, fading softly to 0 before desk/paper
+          float bottomSoft = smoothstep(0.0, 0.24, vHeight);
+          float verticalFalloff = bottomSoft * mix(0.22, 1.0, pow(vHeight, 1.15));
+
+          // Grazing-angle Fresnel edge feathering eliminates hard straight silhouette lines
+          vec3 n = normalize(vViewNormal);
+          vec3 viewDir = normalize(-vViewPos);
+          float ndv = max(0.0, dot(n, viewDir));
+          float edgeSoft = pow(smoothstep(0.0, 0.68, ndv), 1.35);
+
+          // Gently attenuate volumetric haze when looking straight down along the beam axis (paper close-up)
+          vec3 worldViewDir = normalize(cameraPosition - vWorldPos);
+          float axialAlign = abs(dot(normalize(uBeamAxis), worldViewDir));
+          float axialFade = 1.0 - smoothstep(0.68, 0.92, axialAlign);
+
+          float alpha = uOpacity * verticalFalloff * edgeSoft * axialFade;
+          if (alpha < 0.002) discard;
+
+          vec3 col = mix(uColorBottom, uColorTop, vHeight);
+          gl_FragColor = vec4(col, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
       transparent: true,
-      opacity: BASE_BEAM_OPACITY,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
       fog: false,
     }),
   );
@@ -1549,7 +1627,7 @@ export function buildWorkspaceScene(
   const syncLampLights = () => {
     const activeFactor = lampLit ? currentRevealLight * currentLampBeamFactor : 0;
     lampBeamGroup.visible = lampLit && activeFactor > 0.005;
-    beamMat.opacity = BASE_BEAM_OPACITY * activeFactor;
+    beamMat.uniforms.uOpacity.value = BASE_BEAM_OPACITY * activeFactor;
     poolMat.opacity = BASE_POOL_OPACITY * activeFactor;
     lampBulbMat.color.set(lampLit ? '#fff8e2' : '#7289b8');
   };
@@ -1697,7 +1775,7 @@ export function buildWorkspaceScene(
   addInkShell(pFerrule, 0.0012);
   tagInteraction(pencilGroup, 'pencil');
 
-  // 10. FRAMED PHOTO OF PRINCESA THE CAT
+  // 10. DESK FRAMED PHOTO
   const frameGroup = new THREE.Group();
   frameGroup.name = 'photo_frame';
   frameGroup.position.set(0.30, 0.712, -0.215);
@@ -1731,7 +1809,7 @@ export function buildWorkspaceScene(
     ml.raycast = () => {};
   });
 
-  // Procedural fallback texture immediately visible while Princesa jpg loads
+  // Procedural fallback texture immediately visible while framed photo loads
   const fallbackPhotoCanvas = document.createElement('canvas');
   fallbackPhotoCanvas.width = 512;
   fallbackPhotoCanvas.height = 384;
@@ -1755,7 +1833,7 @@ export function buildWorkspaceScene(
     }),
   );
 
-  // Load generated Princesa cat illustration into the 3D frame
+  // Load desk photo into the 3D frame
   const texLoader = new THREE.TextureLoader();
   texLoader.load(
     PORTFOLIO_PROFILE.framePhotoUrl,
@@ -1942,7 +2020,7 @@ export function buildWorkspaceScene(
   );
   const steamMesh = addMesh(
     coffeeGroup,
-    new THREE.PlaneGeometry(0.032, 0.145, 8, 16),
+    new THREE.PlaneGeometry(0.032, 0.145, 2, 10),
     steamMat,
     [0, 0.172, 0],
     undefined,
@@ -2053,13 +2131,35 @@ export function buildWorkspaceScene(
     ...mergeOptsBase,
     exclude: new Set<THREE.Object3D>([screenMesh, glassSheenMesh, monitorPowerLed]),
   });
+  mergeStaticGroupMeshes(kbGroup, {
+    ...mergeOptsBase,
+    exclude: new Set<THREE.Object3D>(animatedKeyMap.values()),
+  });
+  mergeStaticGroupMeshes(mouseGroup, mergeOptsBase);
   mergeStaticGroupMeshes(lampGroup, mergeOptsBase);
+  mergeStaticGroupMeshes(pencilGroup, mergeOptsBase);
   mergeStaticGroupMeshes(frameGroup, {
     ...mergeOptsBase,
     exclude: new Set<THREE.Object3D>([framePhotoMesh]),
   });
   mergeStaticGroupMeshes(diskGroup, mergeOptsBase);
   mergeStaticGroupMeshes(foliageGroup, mergeOptsBase);
+
+  // Freeze world matrices on 100% static assemblies so Three.js skips redundant per-frame matrix math
+  root.updateMatrixWorld(true);
+  const freezeSubtree = (obj: THREE.Object3D) => {
+    obj.traverse((node) => {
+      node.matrixAutoUpdate = false;
+      node.updateMatrix();
+    });
+  };
+  freezeSubtree(deskGroup);
+  freezeSubtree(chairGroup);
+  freezeSubtree(computerGroup);
+  freezeSubtree(mouseGroup);
+  freezeSubtree(lampGroup);
+  freezeSubtree(lampBeamGroup);
+  freezeSubtree(frameGroup);
 
   // Collect raycast interactables cleanly (after static batching so raycaster tests far fewer meshes)
   const interactables: THREE.Object3D[] = [];

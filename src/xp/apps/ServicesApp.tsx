@@ -121,8 +121,8 @@ export function ServicesApp({
                 <div className="text-[11px] font-bold text-gray-600 uppercase tracking-wide">
                   {t.servicePrice}
                 </div>
-                <div className="text-[16px] font-bold text-[#003399] tabular-nums mt-1">
-                  {selectedService.price}
+                <div className="text-[16px] font-bold text-[#003399] mt-1">
+                  {selectedService.price[lang]}
                 </div>
               </div>
               <div className="bg-gray-100 border border-gray-300 rounded-[3px] p-3">

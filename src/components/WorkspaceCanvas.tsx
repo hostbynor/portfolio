@@ -16,6 +16,7 @@ import {
 } from '../three/retroDesktopCanvas';
 import { startXpAssetPreloading } from '../utils/assetPreloader';
 import { probeBrowserPerformanceProfile } from '../utils/devicePerformance';
+import { createAdaptiveDprGovernor } from '../utils/fpsGovernor';
 import { initSoundOnFirstGesture, playSound } from '../utils/soundEngine';
 import {
   clipPolygonNearPlane,
@@ -223,6 +224,7 @@ export function WorkspaceCanvas({
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
       alpha: false,
+      stencil: false,
       powerPreference: 'high-performance',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -236,11 +238,20 @@ export function WorkspaceCanvas({
     renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
     host.appendChild(renderer.domElement);
 
+    const dprGovernor = createAdaptiveDprGovernor({
+      initialPixelRatio: perfProfile.pixelRatio,
+      minPixelRatio: perfProfile.isLowEnd ? 0.85 : 1,
+      windowFrames: 24,
+      slowFrameThresholdMs: 23,
+      cooldownMs: 1200,
+    });
+
     const scene = new THREE.Scene();
 
     let disposed = false;
     let assetLoaded = false;
     let requestImmediateDraw = () => {};
+    let wakeRenderLoop = () => {};
 
     const controller = buildWorkspaceScene(
       scene,
@@ -518,6 +529,9 @@ export function WorkspaceCanvas({
       };
     };
 
+    let lastScrollAttr = '';
+    let lastHeaderOpacity = '';
+
     const applyCameraAtScroll = (progress: number) => {
       const sc = Math.max(0, Math.min(1, progress));
       scrollCurve.getPoint(sc, tmpCamPos);
@@ -531,11 +545,19 @@ export function WorkspaceCanvas({
       controller.setScrollLighting(blend.lampBeamFactor, blend.screenGlowIntensity);
 
       if (mainRef.current) {
-        mainRef.current.dataset.scroll = sc.toFixed(2);
+        const scrollStr = sc.toFixed(2);
+        if (scrollStr !== lastScrollAttr) {
+          lastScrollAttr = scrollStr;
+          mainRef.current.dataset.scroll = scrollStr;
+        }
       }
       if (headerRef.current) {
         const fade = sc <= 0.22 ? 1 : Math.max(0, 1 - (sc - 0.22) / 0.34);
-        headerRef.current.style.opacity = fade.toFixed(3);
+        const opacityStr = fade.toFixed(3);
+        if (opacityStr !== lastHeaderOpacity) {
+          lastHeaderOpacity = opacityStr;
+          headerRef.current.style.opacity = opacityStr;
+        }
       }
     };
 
@@ -601,6 +623,7 @@ export function WorkspaceCanvas({
         setPhase('idle');
         applyCameraAtScroll(0);
         requestImmediateDraw();
+        wakeRenderLoop();
         return;
       }
 
@@ -613,6 +636,7 @@ export function WorkspaceCanvas({
       setPhase('leaving');
       applyCameraAtScroll(1);
       requestImmediateDraw();
+      wakeRenderLoop();
 
       phaseTimer = window.setTimeout(() => {
         s.warpActive = false;
@@ -804,6 +828,7 @@ export function WorkspaceCanvas({
         applyCameraAtScroll(animStateRef.current.scrollCurrent);
       }
       invalidateLangToggleRects();
+      dprGovernor.reset();
       if (viewRef.current !== 'monitor') {
         renderer.render(scene, camera);
         updateLangToggleClip(true);
@@ -870,9 +895,9 @@ export function WorkspaceCanvas({
     host.addEventListener('touchstart', handleTouchStart, { passive: true });
     host.addEventListener('touchmove', handleTouchMove, { passive: true });
 
-    // Pointer hover & click raycasting (coalesced to at most 1 raycast per animation frame)
+    // Pointer hover & click raycasting (coalesced to at most 1 raycast per animation frame, reusing cached rect to avoid forced layout reflow)
     const updateNdc = (clientX: number, clientY: number) => {
-      const rect = renderer.domElement.getBoundingClientRect();
+      const rect = cachedHostRect ?? (cachedHostRect = renderer.domElement.getBoundingClientRect());
       animStateRef.current.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       animStateRef.current.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       animStateRef.current.pointerMoved = true;
@@ -1047,10 +1072,17 @@ export function WorkspaceCanvas({
       typeof WebGL2RenderingContext !== 'undefined' && rawGl instanceof WebGL2RenderingContext;
 
     const afterDraw = (next: () => void, didRender: boolean) => {
-      if (disposed) return;
+      if (disposed || document.hidden) return;
+      // Completely suspend WebGL scheduling while full-screen Windows XP covers the 3D scene
+      if (!didRender && viewRef.current === 'monitor' && phaseRef.current === 'idle') {
+        rafId = 0;
+        timeoutId = 0;
+        return;
+      }
       if (!didRender) {
         timeoutId = window.setTimeout(() => {
-          if (!disposed) rafId = requestAnimationFrame(next);
+          timeoutId = 0;
+          if (!disposed && !document.hidden) rafId = requestAnimationFrame(next);
         }, 100);
         return;
       }
@@ -1075,14 +1107,16 @@ export function WorkspaceCanvas({
           } else {
             gl2.deleteSync(sync);
             timeoutId = window.setTimeout(() => {
-              if (!disposed) rafId = requestAnimationFrame(next);
+              timeoutId = 0;
+              if (!disposed && !document.hidden) rafId = requestAnimationFrame(next);
             }, 64);
           }
         };
         timeoutId = window.setTimeout(poll, 16);
       } else {
         timeoutId = window.setTimeout(() => {
-          if (!disposed) rafId = requestAnimationFrame(next);
+          timeoutId = 0;
+          if (!disposed && !document.hidden) rafId = requestAnimationFrame(next);
         }, 90);
       }
     };
@@ -1093,9 +1127,11 @@ export function WorkspaceCanvas({
     };
 
     const renderTick = () => {
+      rafId = 0;
       if (disposed || document.hidden) return;
       const nowMs = performance.now();
-      const rawDtSec = Math.max(0.001, (nowMs - lastTickMs) / 1000);
+      const rawDtMs = nowMs - lastTickMs;
+      const rawDtSec = Math.max(0.001, rawDtMs / 1000);
       const dtSec = Math.min(0.05, rawDtSec);
       lastTickMs = nowMs;
       const nowSec = nowMs / 1000;
@@ -1209,9 +1245,32 @@ export function WorkspaceCanvas({
         renderer.render(scene, camera);
         updateLangToggleClip();
         didRender = true;
+
+        // Adaptive DPR governor: if hardware GPU sustains < ~43 FPS, step down internal pixelRatio smoothly
+        if (!isSoftwareGl) {
+          const nextDpr = dprGovernor.sampleFrame(rawDtMs, nowMs);
+          if (nextDpr !== null) {
+            renderer.setPixelRatio(nextDpr);
+            renderer.setSize(
+              host.clientWidth || window.innerWidth,
+              Math.max(1, host.clientHeight || window.innerHeight),
+              false,
+            );
+          }
+        }
       }
 
       afterDraw(renderTick, didRender);
+    };
+
+    wakeRenderLoop = () => {
+      if (disposed || document.hidden) return;
+      if (viewRef.current === 'monitor' && phaseRef.current === 'idle') return;
+      lastTickMs = performance.now();
+      dprGovernor.reset();
+      if (!rafId && !timeoutId) {
+        rafId = requestAnimationFrame(renderTick);
+      }
     };
 
     // Pause WebGL rAF completely when browser tab is backgrounded, resume seamlessly when visible
@@ -1223,10 +1282,7 @@ export function WorkspaceCanvas({
         window.clearTimeout(timeoutId);
         timeoutId = 0;
       } else {
-        lastTickMs = performance.now();
-        if (!rafId && !timeoutId) {
-          rafId = requestAnimationFrame(renderTick);
-        }
+        wakeRenderLoop();
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -1369,12 +1425,10 @@ export function WorkspaceCanvas({
         </header>
       )}
 
-      {/* Rotating Blurred Top Hint in Overview (appears at 1500ms, hides on first interaction) */}
-      {isReady && !isMonitor && (
+      {/* Rotating Blurred Top Hint in Overview (unmounts once dismissed so no hidden blur layer lingers over WebGL) */}
+      {isReady && !isMonitor && !userInteracted && view === 'overview' && (
         <div
-          className={`ws-top-hint ${
-            hintReady && !userInteracted && view === 'overview' ? 'ws-top-hint-visible' : ''
-          }`}
+          className={`ws-top-hint ${hintReady ? 'ws-top-hint-visible' : ''}`}
           aria-live="polite"
         >
           <span className={`ws-top-hint-text ${hintFading ? 'ws-top-hint-fading' : ''}`}>
@@ -1383,7 +1437,7 @@ export function WorkspaceCanvas({
         </div>
       )}
 
-      {/* Floating Caption positioned right below Photo Frame (Princesa) & Floppy Disk (Monkey Island) */}
+      {/* Floating Caption positioned right below Photo Frame (Colette) & Floppy Disk */}
       {isReady && !isMonitor && captionLines.length > 0 && (
         <p
           className={`ws-caption ${captionVisible ? 'ws-caption-visible' : ''}`}

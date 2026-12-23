@@ -280,22 +280,22 @@ export function evaluateTerminalCommand(
     case 'dir':
       return {
         output:
-          ' Volume in drive C is WINDOWS_XP\n Directory of C:\\Documents and Settings\\Paul\n\nDesktop      Downloads    Music        Pictures     Projects     Videos',
+          ' Volume in drive C is HOSTBYNOR_XP\n Directory of C:\\Documents and Settings\\Nor\n\nDesktop      Downloads    Music        Pictures     Projects     K3s-GitOps',
       };
     case 'systeminfo':
       return {
         output:
-          'OS: Windows XP Professional (Build 2600)\nHost: XPS 15 9500 (CRT Emulation)\nUptime: 1545 hours, 47 min\nCPU: Intel Core i7-10875H\nGPU: NVIDIA GeForce RTX 3070Ti\nMemory: 3943MiB / 15752MiB',
+          'OS: Windows XP CRT Emulation (Arch Linux / K3s Host Bridge)\nHost: hostbynor-k3s-node01 (hostbynor.id.vn)\nEdge: Cloudflare Zero Trust Tunnel + Traefik Ingress\nGitOps: ArgoCD App-of-Apps + Kustomize + SealedSecrets\nIdentity: Authentik OIDC SSO (auth.hostbynor.id.vn)',
       };
     case 'Get-Disk':
       return {
         output:
-          'NAME        MAJ:MIN  RM  SIZE    RO  TYPE  MOUNTPOINTS\nnvme0n1     259:0    0   953.9G  0   disk\n├─nvme0n1p1 259:1    0   260M    0   part  /boot/efi\n├─nvme0n1p3 259:3    0   935.4G  0   part  C:\\\nnvme1n1     259:6    0   953.9G  0   disk  /nas',
+          'NAME        MAJ:MIN  RM  SIZE    RO  TYPE  MOUNTPOINTS\nnvme0n1     259:0    0   512.0G  0   disk\n├─nvme0n1p1 259:1    0   512M    0   part  /boot/efi\n├─nvme0n1p2 259:2    0   180.0G  0   part  /\n└─nvme0n1p3 259:3    0   331.5G  0   part  /var/lib/rancher/k3s',
       };
     case 'ipconfig':
       return {
         output:
-          'Windows IP Configuration\n\nEthernet adapter Local Area Connection:\n   Connection-specific DNS Suffix  . : pauljaguin.local\n   IP Address. . . . . . . . . . . . : 192.168.0.99\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.0.1',
+          'Windows IP Configuration\n\nEthernet adapter Local Area Connection:\n   Connection-specific DNS Suffix  . : hostbynor.local\n   IP Address. . . . . . . . . . . . : 10.42.0.15\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.42.0.1',
       };
     case 'sudo':
     case 'rm':
@@ -325,6 +325,23 @@ export function evaluateTerminalCommand(
 
 export function validateContactEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+export function buildContactMailtoUrl(
+  to: string,
+  subject: string,
+  body: string,
+  fromEmail?: string,
+): string {
+  const cleanFrom = fromEmail?.trim();
+  const fullBody = cleanFrom
+    ? `From: ${cleanFrom}\n\n${body.trim()}`
+    : body.trim();
+  const params = new URLSearchParams({
+    subject: subject.trim(),
+    body: fullBody,
+  });
+  return `mailto:${to.trim()}?${params.toString().replace(/\+/g, '%20')}`;
 }
 
 export function formatDurationMs(ms: number): string {

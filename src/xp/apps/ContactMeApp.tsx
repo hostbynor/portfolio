@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { PORTFOLIO_PROFILE, type Lang } from '../../data/portfolioData';
 import { XP_I18N } from '../xpData';
-import { validateContactEmail } from '../xpLogic';
+import { buildContactMailtoUrl, validateContactEmail } from '../xpLogic';
 
 interface ContactMeAppProps {
   lang: Lang;
@@ -12,26 +12,50 @@ export function ContactMeApp({ lang }: ContactMeAppProps) {
   const [fromEmail, setFromEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sent' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'opened' | 'error'>('idle');
   const [errorText, setErrorText] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = () => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(PORTFOLIO_PROFILE.email)
+        .then(() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 2000);
+        })
+        .catch(() => {});
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!fromEmail.trim() || !subject.trim() || !message.trim()) {
+    if (!subject.trim() || !message.trim()) {
       setStatus('error');
       setErrorText(t.contactErrEmpty);
       return;
     }
-    if (!validateContactEmail(fromEmail)) {
+    if (fromEmail.trim() && !validateContactEmail(fromEmail)) {
       setStatus('error');
       setErrorText(t.contactErrEmail);
       return;
     }
-    setStatus('sent');
+
+    const mailtoUrl = buildContactMailtoUrl(
+      PORTFOLIO_PROFILE.email,
+      subject,
+      message,
+      fromEmail,
+    );
+    const link = document.createElement('a');
+    link.href = mailtoUrl;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setStatus('opened');
     setErrorText('');
-    setFromEmail('');
-    setSubject('');
-    setMessage('');
   };
 
   return (
@@ -76,8 +100,10 @@ export function ContactMeApp({ lang }: ContactMeAppProps) {
         <button
           type="button"
           onClick={() => {
-            if (!message.includes('Paul')) {
-              setMessage((m) => (m ? `${m}\n\nBest regards,` : 'Hi Paul,\n'));
+            const greeting = lang === 'vi' ? 'Chào Phúc (Nor),\n' : 'Hi Nor,\n';
+            const closing = lang === 'vi' ? '\n\nTrân trọng,' : '\n\nBest regards,';
+            if (!message.includes('Nor')) {
+              setMessage((m) => (m ? `${m}${closing}` : greeting));
             }
           }}
           className="flex flex-col items-center justify-center px-2 py-1 rounded-[2px] border border-transparent hover:border-gray-400 hover:bg-white/60 shrink-0"
@@ -89,18 +115,27 @@ export function ContactMeApp({ lang }: ContactMeAppProps) {
 
       {/* Email Header Fields */}
       <div className="xp-window-bar shrink-0 p-2.5 border-b border-black/15 space-y-1.5 text-[11px]">
-        <label className="flex items-center gap-2">
-          <span className="w-16 flex items-center gap-1 shrink-0 font-medium">
-            <img src="/img/icons/contact/mailto-icon.webp" alt="" className="w-3.5 h-3.5" />
-            {t.contactTo}
-          </span>
-          <input
-            type="text"
-            readOnly
-            value={PORTFOLIO_PROFILE.email}
-            className="flex-1 h-6 bg-[#f7f7f7] border border-[#7f9db9] px-2 text-[11.5px] text-black outline-none"
-          />
-        </label>
+        <div className="flex items-center gap-2">
+          <label className="flex items-center gap-2 flex-1 min-w-0">
+            <span className="w-16 flex items-center gap-1 shrink-0 font-medium">
+              <img src="/img/icons/contact/mailto-icon.webp" alt="" className="w-3.5 h-3.5" />
+              {t.contactTo}
+            </span>
+            <input
+              type="text"
+              readOnly
+              value={PORTFOLIO_PROFILE.email}
+              className="flex-1 min-w-0 h-6 bg-[#f7f7f7] border border-[#7f9db9] px-2 text-[11.5px] text-black outline-none"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="xp-classic-btn h-6 px-2.5 text-[11px] text-black shrink-0"
+          >
+            {copied ? t.contactCopied : t.contactCopyEmail}
+          </button>
+        </div>
 
         <label className="flex items-center gap-2">
           <span className="w-16 flex items-center gap-1 shrink-0 font-medium">
@@ -114,7 +149,7 @@ export function ContactMeApp({ lang }: ContactMeAppProps) {
               setFromEmail(e.target.value);
               if (status !== 'idle') setStatus('idle');
             }}
-            placeholder="you@example.com"
+            placeholder={lang === 'vi' ? 'ban@example.com (không bắt buộc)' : 'you@example.com (optional)'}
             className="flex-1 h-6 bg-white border border-[#7f9db9] px-2 text-[11.5px] text-black outline-none focus:border-[#0831D9]"
           />
         </label>
@@ -128,7 +163,7 @@ export function ContactMeApp({ lang }: ContactMeAppProps) {
               setSubject(e.target.value);
               if (status !== 'idle') setStatus('idle');
             }}
-            placeholder={lang === 'vi' ? 'Trao đổi về dự án...' : 'Project inquiry...'}
+            placeholder={lang === 'vi' ? 'Trao đổi về dự án / hạ tầng...' : 'Project or infrastructure inquiry...'}
             className="flex-1 h-6 bg-white border border-[#7f9db9] px-2 text-[11.5px] text-black outline-none focus:border-[#0831D9]"
           />
         </label>
@@ -148,9 +183,9 @@ export function ContactMeApp({ lang }: ContactMeAppProps) {
 
         <p className="text-[11px] italic text-gray-600">{t.contactDesc}</p>
 
-        {status === 'sent' && (
+        {status === 'opened' && (
           <p role="status" className="text-[12px] font-semibold text-green-700">
-            ✓ {t.contactSuccess}
+            ✓ {t.contactOpenedMail}
           </p>
         )}
         {status === 'error' && (

@@ -131,12 +131,18 @@ export function CalendarApp({ lang }: CalendarAppProps) {
                 {day}
               </span>
               {showWork && (
-                <div className="px-1 py-0.5 rounded-[2px] bg-[#1e293b] text-white text-[9.5px] leading-tight truncate">
+                <div
+                  title={`${t.calWorkEvent} — ${t.calWorkLocation}`}
+                  className="px-1 py-0.5 rounded-[2px] bg-[#1e293b] text-white text-[9.5px] leading-tight truncate"
+                >
                   {t.calWorkEvent}
                 </div>
               )}
               {showSprint && (
-                <div className="px-1 py-0.5 rounded-[2px] bg-[#0831D9] text-white text-[9.5px] leading-tight truncate">
+                <div
+                  title={`${t.calSprintEvent} — ${t.calSprintLocation}`}
+                  className="px-1 py-0.5 rounded-[2px] bg-[#0831D9] text-white text-[9.5px] leading-tight truncate"
+                >
                   {t.calSprintEvent}
                 </div>
               )}
