@@ -172,4 +172,41 @@ test('mergeStaticGroupMeshes separates shadow-blocker cores from normal meshes',
   assert.equal(merged.castShadow, true);
   assert.equal(merged.receiveShadow, false);
   assert.notEqual(merged.raycast, THREE.Mesh.prototype.raycast);
+  assert.ok(merged.geometry.index, 'merged geometry must stay indexed');
+});
+
+test('mergeStaticGroupMeshes preserves per-vertex aInkThickness when batching unified ink shells', () => {
+  const group = new THREE.Group();
+  const inkMat = new THREE.MeshBasicMaterial({ color: '#073a9f', side: THREE.BackSide });
+  inkMat.customProgramCacheKey = () => 'ink-shell-unified';
+
+  const makeShell = (thickness: number, x: number) => {
+    const geo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+    const arr = new Float32Array(geo.getAttribute('position').count);
+    arr.fill(thickness);
+    geo.setAttribute('aInkThickness', new THREE.BufferAttribute(arr, 1));
+    const m = new THREE.Mesh(geo, inkMat);
+    m.position.set(x, 0, 0);
+    m.castShadow = false;
+    m.receiveShadow = false;
+    m.raycast = () => {};
+    group.add(m);
+  };
+
+  makeShell(0.001, -0.2);
+  makeShell(0.0024, 0.2);
+
+  const stats = mergeStaticGroupMeshes(group);
+  assert.equal(stats.beforeMeshes, 2);
+  assert.equal(stats.afterMeshes, 1);
+
+  const merged = group.children[0] as THREE.Mesh;
+  const attr = merged.geometry.getAttribute('aInkThickness');
+  assert.ok(attr, 'aInkThickness attribute must be preserved');
+  assert.ok(merged.geometry.index, 'merged ink shell must stay indexed');
+  const values = new Set<number>();
+  for (let i = 0; i < attr.count; i++) {
+    values.add(Number(attr.getX(i).toFixed(4)));
+  }
+  assert.deepEqual([...values].sort(), [0.001, 0.0024]);
 });

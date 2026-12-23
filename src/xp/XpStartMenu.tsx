@@ -29,11 +29,11 @@ export function XpStartMenu({
         <div className="w-11 h-11 rounded-[4px] border-2 border-white/90 overflow-hidden shadow shrink-0 bg-[#1442A7]">
           <img
             src="/img/profile-picture.webp"
-            alt="Paul"
+            alt="Trần Nhật Phúc (Nor)"
             className="w-full h-full object-cover"
           />
         </div>
-        <span className="text-white text-[17px] font-bold xp-text-shadow">Paul</span>
+        <span className="text-white text-[17px] font-bold xp-text-shadow">Nor</span>
       </div>
 
       {/* Orange Accent Separator */}

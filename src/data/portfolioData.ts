@@ -1,13 +1,14 @@
 export type Lang = 'en' | 'vi';
 
 export type ProjectId =
-  | 'pangaia'
-  | 'clench'
-  | 'emc2'
-  | 'aidella'
-  | 'fanny'
-  | 'gemmyo'
-  | 'homeserver';
+  | 'hostbynor-platform'
+  | 'hybrid-cloud-network'
+  | 'rest-vs-rabbitmq'
+  | 'equipment-management'
+  | 'kaiwatube'
+  | 'momo-trustloop'
+  | 'hostbynor-ecosystem'
+  | 'emoharmony';
 
 export type FolderId = 'Works' | 'Projects';
 
@@ -27,21 +28,30 @@ export interface BioLocaleContent {
  * Centralized portfolio profile shared by the 3D desk scene and the Windows XP CRT OS.
  */
 export const PORTFOLIO_PROFILE = {
-  name: 'Paul Jaguin',
+  name: 'Trần Nhật Phúc (Nor)',
+  fullName: 'Trần Nhật Phúc',
+  shortName: 'Nor',
   role: {
-    en: 'Full-Stack Web Developer',
-    vi: 'Lập trình viên Web Full-Stack',
+    en: 'DevOps & Platform Engineer',
+    vi: 'Kỹ sư DevOps & Hạ tầng',
   } as Record<Lang, string>,
-  email: 'jaguinpaul@gmail.com',
-  linkedinUrl: 'https://www.linkedin.com/in/pauljaguin/',
-  linkedinHandle: 'in/pauljaguin',
-  githubUrl: 'https://github.com/UnMugViolet',
-  repoUrl: 'https://github.com/UnMugViolet/portfolio',
-  coffeeUrl: 'https://buymeacoffee.com/unmugviolet',
-  brandStamp: 'PAUL  /  XP',
-  mugQuoteLine1: 'full-stack dev',
-  mugQuoteLine2: 'is my passion',
-  floppyHeader: 'PERSONAL BACKUP',
+  location: {
+    en: 'Hanoi, Vietnam',
+    vi: 'Hà Nội, Việt Nam',
+  } as Record<Lang, string>,
+  email: 'noir.phuc@gmail.com',
+  academicEmail: 'PhucTN.B24CC229@stu.ptit.edu.vn',
+  phone: '(+84) 862 318 819',
+  websiteUrl: 'https://hostbynor.id.vn',
+  websiteHost: 'hostbynor.id.vn',
+  githubUrl: 'https://github.com/Nor262',
+  githubOrgUrl: 'https://github.com/hostbynor',
+  githubHandle: 'github.com/Nor262',
+  repoUrl: 'https://github.com/hostbynor/portfolio',
+  brandStamp: 'NOR  /  XP',
+  mugQuoteLine1: 'self-hosted k3s',
+  mugQuoteLine2: 'gitops all day',
+  floppyHeader: 'HOSTBYNOR BACKUP',
   floppyTitle: 'windows xp',
   floppyFooter: '1.44 MB / HANDLE WITH CARE',
   framePhotoUrl: '/img/icons/pictures/carroussel/colette.webp',
@@ -111,71 +121,73 @@ export const UI_COPY: Record<
 
 export const BIO_CONTENT: Record<Lang, BioLocaleContent> = {
   en: {
-    greeting: "Hi, I'm Paul Jaguin",
-    role: 'Full-Stack Web Developer · Paris',
+    greeting: "Hi, I'm Trần Nhật Phúc (Nor)",
+    role: 'DevOps & Platform Engineer · Hanoi, Vietnam',
     paragraphs: [
-      'Full-stack web developer passionate about crafting playful, interactive web applications with Vue.js, React, Laravel, PHP, TypeScript, SQL, and Docker.',
-      'Trained at 42 Paris and MyDigitalSchool Rennes, I have shipped production websites, e-commerce platforms, custom back-offices, and self-hosted CI/CD servers.',
-      'This CRT monitor runs a faithful Windows XP desktop where you can browse my projects, read my CV, listen to my playlist, play Minesweeper or Doom, and run terminal commands.',
+      'IT undergraduate at PTIT (2024–2027, GPA 3.55/4.00) focused on DevOps, Platform & Infrastructure Engineering — operating self-hosted Kubernetes (K3s), GitOps pipelines (ArgoCD, Kustomize, GitHub Actions), and Zero-Trust edge security.',
+      'Hands-on experience at RIPT – PTIT administering containerized Open edX, multi-node Hyperledger Fabric 2.5.x, and Smart Home ELK telemetry pipelines, plus international collaboration with Fukuoka Institute of Technology (Japan) on GreenVision.',
+      'This CRT monitor runs a faithful Windows XP desktop where you can browse my infrastructure & full-stack projects, read my CV, explore HostByNor services, play Minesweeper or Doom, and run terminal commands.',
       'Scroll down into the monitor or click the screen to log in and explore.',
     ],
     skillsLabel: 'Core Stack',
     skills: [
-      'TypeScript & JS',
-      'Vue.js & React',
-      'Laravel & PHP',
-      'Tailwind CSS',
-      'PostgreSQL & MySQL',
-      'Docker & Linux',
-      'Jenkins CI/CD',
-      'SEO & Performance',
+      'Kubernetes (K3s) & ArgoCD',
+      'Docker & Docker Compose',
+      'GitHub Actions & GitOps',
+      'Cloudflare Tunnel & Traefik',
+      'Authentik & Keycloak SSO',
+      'Arch Linux & Ubuntu Server',
+      'OSPF, IPsec VPN & VLANs',
+      'NestJS, FastAPI & React',
     ],
-    clientsLabel: 'Selected Projects',
+    clientsLabel: 'Featured Projects',
     clients: [
-      'Gemmyo',
-      'Pangaia',
-      'Les Terres d’Aidella',
-      'Fanny Séraudie',
-      'EMC2 (ScreenUp)',
-      'Clench',
-      'Homeserver NAS',
-      'Portfolio XP',
+      'HostByNor K3s Platform',
+      'Hybrid Cloud Network',
+      'REST vs RabbitMQ',
+      'Equipment Management',
+      'KaiwaTube (AI / K3s)',
+      'MoMo TrustLoop v2',
+      'HostByNor Ecosystem',
+      'EmoHarmony (NCKH 2026)',
     ],
-    legend: 'Stack & Selected Work',
-    sideNote: 'In my spare time: self-hosting Linux servers, indie music, retro OS design & cats.',
+    legend: 'Stack & Featured Work',
+    sideNote:
+      'English Aptis B2 · Japanese JLPT N4 (pursuing N2) · Self-hosting Linux & K3s clusters at hostbynor.id.vn.',
   },
   vi: {
-    greeting: 'Xin chào, tôi là Paul Jaguin',
-    role: 'Lập trình viên Web Full-Stack · Paris',
+    greeting: 'Xin chào, tôi là Trần Nhật Phúc (Nor)',
+    role: 'Kỹ sư DevOps & Hạ tầng · Hà Nội, Việt Nam',
     paragraphs: [
-      'Lập trình viên web full-stack đam mê xây dựng các ứng dụng web giàu tính tương tác bằng Vue.js, React, Laravel, PHP, TypeScript, SQL và Docker.',
-      'Được đào tạo tại 42 Paris và MyDigitalSchool Rennes, tôi đã triển khai nhiều website thương mại điện tử, hệ thống quản trị nội dung và máy chủ CI/CD tự vận hành.',
-      'Màn hình CRT này chạy giao diện Windows XP đầy đủ: bạn có thể xem dự án, đọc CV, nghe nhạc, chơi Dò mìn hoặc Doom và chạy lệnh Terminal.',
+      'Sinh viên năm 3 ngành CNTT tại PTIT (2024–2027, CPA 3.55/4.00) định hướng DevOps, Platform & Infrastructure Engineering — tự vận hành cụm Kubernetes (K3s), quy trình GitOps (ArgoCD, Kustomize, GitHub Actions) và kiến trúc Zero-Trust.',
+      'Kinh nghiệm thực chiến tại Viện RIPT – PTIT (vận hành Open edX, Hyperledger Fabric 2.5.x, đường ống dữ liệu ELK Stack) và hợp tác quốc tế cùng Viện Công nghệ Fukuoka (Nhật Bản) trong dự án GreenVision.',
+      'Màn hình CRT này chạy giao diện Windows XP đầy đủ: bạn có thể xem dự án, đọc & tải CV, xem dịch vụ HostByNor, nghe nhạc, chơi Dò mìn hoặc Doom và chạy lệnh Terminal.',
       'Hãy cuộn chuột hoặc nhấn trực tiếp vào màn hình máy tính để đăng nhập và khám phá.',
     ],
     skillsLabel: 'Công nghệ chính',
     skills: [
-      'TypeScript & JS',
-      'Vue.js & React',
-      'Laravel & PHP',
-      'Tailwind CSS',
-      'PostgreSQL & MySQL',
-      'Docker & Linux',
-      'Jenkins CI/CD',
-      'SEO & Hiệu năng',
+      'Kubernetes (K3s) & ArgoCD',
+      'Docker & Docker Compose',
+      'GitHub Actions & GitOps',
+      'Cloudflare Tunnel & Traefik',
+      'Authentik & Keycloak SSO',
+      'Arch Linux & Ubuntu Server',
+      'OSPF, IPsec VPN & VLANs',
+      'NestJS, FastAPI & React',
     ],
     clientsLabel: 'Dự án tiêu biểu',
     clients: [
-      'Gemmyo',
-      'Pangaia',
-      'Les Terres d’Aidella',
-      'Fanny Séraudie',
-      'EMC2 (ScreenUp)',
-      'Clench',
-      'Homeserver NAS',
-      'Portfolio XP',
+      'HostByNor K3s Platform',
+      'Hybrid Cloud Network',
+      'REST vs RabbitMQ',
+      'Equipment Management',
+      'KaiwaTube (AI / K3s)',
+      'MoMo TrustLoop v2',
+      'Hệ sinh thái HostByNor',
+      'EmoHarmony (NCKH 2026)',
     ],
     legend: 'Công nghệ & Dự án tiêu biểu',
-    sideNote: 'Sở thích cá nhân: tự dựng máy chủ Linux, nghe nhạc indie, thiết kế hệ điều hành cổ điển và nuôi mèo.',
+    sideNote:
+      'Tiếng Anh Aptis B2 · Tiếng Nhật JLPT N4 (lộ trình N2) · Tự vận hành hạ tầng Linux & K3s tại hostbynor.id.vn.',
   },
 };

@@ -29,8 +29,7 @@ const XP_CHROME_TIER1_ASSETS: readonly string[] = [
   '/img/icons/side-menu/top-icon-card-window.webp',
   '/img/icons/side-menu/top-icon-card-window-active.webp',
   '/img/icons/side-menu/github-icon.webp',
-  '/img/icons/side-menu/linkedin-icon.webp',
-  '/img/icons/side-menu/buy-me-a-coffee-icon.webp',
+  '/img/icons/contact/email-icon-xs.webp',
   '/img/icons/side-menu/computer-icon.webp',
   '/img/icons/side-menu/documents-icon.webp',
   '/img/icons/side-menu/folder-image-icon.webp',
@@ -42,7 +41,7 @@ const XP_CHROME_TIER1_ASSETS: readonly string[] = [
 
 const XP_APP_TIER2_ASSETS: readonly string[] = [
   // CV portrait & Badges
-  '/img/icons/cv/paul-jaguin-photo-cv.webp',
+  '/img/icons/cv/tran-nhat-phuc-cv.webp',
   '/img/windows-xp-badges.webp',
   // Contact toolbar icons
   '/img/icons/contact/send-icon.webp',
@@ -175,8 +174,6 @@ export function getTier2XpAssets(): string[] {
     for (const tool of proj.tools) {
       urls.push(tool.icon);
     }
-    if (proj.cdm?.src) urls.push(proj.cdm.src);
-    if (proj.pdm?.src) urls.push(proj.pdm.src);
     if (proj.tasksDetailed?.en) {
       for (const sec of proj.tasksDetailed.en) {
         if (sec.images) {

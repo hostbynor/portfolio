@@ -67,19 +67,19 @@ const SIDEBAR_MENUS: Record<Exclude<XpLeftMenuType, ''>, SidebarCard[]> = {
       title: { en: 'Details', vi: 'Chi tiết' },
       subtasks: [
         {
-          label: { en: 'My Github', vi: 'GitHub của tôi' },
+          label: { en: 'GitHub (@Nor262)', vi: 'GitHub (@Nor262)' },
           icon: '/img/icons/side-menu/github-icon.webp',
           url: PORTFOLIO_PROFILE.githubUrl,
         },
         {
-          label: { en: 'My LinkedIn', vi: 'LinkedIn của tôi' },
-          icon: '/img/icons/side-menu/linkedin-icon.webp',
-          url: PORTFOLIO_PROFILE.linkedinUrl,
+          label: { en: 'hostbynor.id.vn', vi: 'hostbynor.id.vn' },
+          icon: '/img/icons/side-menu/publish-web-icon.webp',
+          url: PORTFOLIO_PROFILE.websiteUrl,
         },
         {
-          label: { en: 'Buy me a coffee', vi: 'Mời ly cà phê' },
-          icon: '/img/icons/side-menu/buy-me-a-coffee-icon.webp',
-          url: PORTFOLIO_PROFILE.coffeeUrl,
+          label: { en: 'Email me', vi: 'Gửi Email' },
+          icon: '/img/icons/contact/email-icon-xs.webp',
+          url: `mailto:${PORTFOLIO_PROFILE.email}`,
         },
       ],
     },

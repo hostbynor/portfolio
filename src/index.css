@@ -131,17 +131,15 @@ button *,
   overflow: hidden;
 }
 
-/* Subtle halftone stipple layer matching the reference */
+/* Subtle halftone stipple layer matching the reference (pre-baked 63x63 SVG tile, zero mix-blend-mode WebGL readback) */
 .ws-page::after {
   z-index: 1;
   pointer-events: none;
   content: "";
-  opacity: 0.15;
-  mix-blend-mode: soft-light;
-  background-image:
-    radial-gradient(circle at 20% 30%, #ffffffa6 0 0.55px, transparent 0.8px),
-    radial-gradient(circle at 70% 65%, #03236c80 0 0.45px, transparent 0.75px);
-  background-size: 7px 7px, 9px 9px;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='63' height='63'%3E%3Cdefs%3E%3Cpattern id='a' width='7' height='7' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='1.4' cy='2.1' r='0.65' fill='%23ffffff' fill-opacity='0.65'/%3E%3C/pattern%3E%3Cpattern id='b' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='6.3' cy='5.85' r='0.55' fill='%2303236c' fill-opacity='0.55'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='63' height='63' fill='url(%23a)'/%3E%3Crect width='63' height='63' fill='url(%23b)'/%3E%3C/svg%3E");
+  background-size: 63px 63px;
+  contain: strict;
   position: absolute;
   inset: 0;
 }
@@ -178,27 +176,28 @@ button *,
   cursor: var(--cursor-pointer);
 }
 
-/* Film grain layer */
+/* Film grain layer (GPU translate3d + strict containment + compact 64px bleed) */
 .ws-grain {
   z-index: 2;
   pointer-events: none;
   opacity: 0.1;
   will-change: transform;
+  contain: strict;
   background-size: 256px;
   animation: 1s step-end infinite ws-grain-shift;
   position: absolute;
-  inset: -128px;
+  inset: -64px;
 }
 
 @keyframes ws-grain-shift {
-  0% { transform: translate(0, 0); }
-  12% { transform: translate(-94px, 61px); }
-  25% { transform: translate(72px, -108px); }
-  37% { transform: translate(-31px, -47px); }
-  50% { transform: translate(113px, 83px); }
-  62% { transform: translate(-119px, -22px); }
-  75% { transform: translate(44px, 117px); }
-  87% { transform: translate(-67px, 96px); }
+  0% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-48px, 31px, 0); }
+  25% { transform: translate3d(37px, -55px, 0); }
+  37% { transform: translate3d(-16px, -24px, 0); }
+  50% { transform: translate3d(58px, 42px, 0); }
+  62% { transform: translate3d(-60px, -11px, 0); }
+  75% { transform: translate3d(23px, 59px, 0); }
+  87% { transform: translate3d(-34px, 49px, 0); }
 }
 
 /* Header */
@@ -313,7 +312,6 @@ button *,
   text-align: center;
   opacity: 0;
   filter: blur(8px);
-  will-change: opacity, filter;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.2;
@@ -326,16 +324,14 @@ button *,
 
 .ws-top-hint-visible {
   opacity: 1;
-  filter: blur(0px);
+  filter: none;
 }
 
 .ws-top-hint-text {
   opacity: 1;
-  filter: blur(0px);
-  will-change: opacity, filter;
+  filter: none;
   transition: opacity 0.5s, filter 0.5s;
   display: inline-block;
-  transform: translateZ(0);
 }
 
 .ws-top-hint-fading {
@@ -429,7 +425,6 @@ button *,
   pointer-events: none;
   opacity: 0;
   filter: blur(8px);
-  will-change: opacity, filter;
   width: min(68ch, 100% - 48px);
   margin: 28px 0 0;
   font-size: 15px;
@@ -442,7 +437,7 @@ button *,
 
 .ws-caption-visible {
   opacity: 0.72;
-  filter: blur(0px);
+  filter: none;
 }
 
 .ws-caption span {
@@ -724,21 +719,20 @@ button *,
   cursor: nwse-resize;
 }
 
-/* Subtle CRT Glass Scanlines & Phosphor Vignette over Windows XP */
+/* Subtle CRT Glass Scanlines & Phosphor Vignette over Windows XP (normal alpha blend mathematically identical to multiply without backdrop readback) */
 .crt-scanlines {
   position: absolute;
   inset: 0;
   z-index: 160;
   pointer-events: none;
+  contain: strict;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.025) 0px,
-    rgba(255, 255, 255, 0.025) 1px,
-    rgba(0, 0, 0, 0.09) 1px,
-    rgba(0, 0, 0, 0.09) 3px
+    transparent 0px,
+    transparent 1px,
+    rgba(0, 0, 0, 0.045) 1px,
+    rgba(0, 0, 0, 0.045) 3px
   );
-  mix-blend-mode: multiply;
-  opacity: 0.48;
 }
 
 .crt-vignette {
@@ -786,7 +780,7 @@ button *,
   text-shadow: 0px 1px 1px rgba(1, 1, 1, 1), 0px 0px 4px #000000;
 }
 
-/* Exact UnMugViolet/portfolio DesktopAppsLayout.vue + css/main.css active selection:
+/* Exact Windows XP portfolio DesktopAppsLayout.vue + css/main.css active selection:
    solid sea-blue drop-shadow behind semi-transparent icon + #0B61FF text label */
 .xp-icon-active {
   -webkit-filter: drop-shadow(blue 0px 0px);
@@ -797,7 +791,7 @@ button *,
   filter: opacity(0.5);
 }
 
-/* Exact UnMugViolet/portfolio XP typography helpers (with Tahoma fallback for full Vietnamese glyphs) */
+/* Exact Windows XP portfolio XP typography helpers (with Tahoma fallback for full Vietnamese glyphs) */
 .xp-font-tahoma {
   font-family: "XP Tahoma", "Tahoma", sans-serif;
 }
@@ -1151,7 +1145,7 @@ button *,
   cursor: pointer;
 }
 
-/* XP Window Titlebar & Chrome — exact UnMugViolet/portfolio tailwind.config.js & Window*.vue */
+/* XP Window Titlebar & Chrome — exact Windows XP portfolio tailwind.config.js & Window*.vue */
 .xp-titlebar-active {
   background: linear-gradient(
     rgb(0, 88, 238) 0%,
@@ -1237,7 +1231,7 @@ button *,
   );
 }
 
-/* XP Classic Taskbar — exact UnMugViolet/portfolio footer-gradient & shadows */
+/* XP Classic Taskbar — exact Windows XP portfolio footer-gradient & shadows */
 .xp-taskbar {
   background: linear-gradient(
     rgb(31, 47, 134) 0px,
@@ -1388,7 +1382,7 @@ button *,
   background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgb(218, 136, 74) 50%, rgba(0, 0, 0, 0) 100%);
 }
 
-/* XP Explorer Left Task Pane — exact UnMugViolet/portfolio */
+/* XP Explorer Left Task Pane — exact Windows XP portfolio */
 .xp-side-menu {
   background: linear-gradient(rgb(116, 138, 255) 0%, rgb(64, 87, 211) 100%);
 }
@@ -1410,7 +1404,7 @@ button *,
   );
 }
 
-/* Classic XP Button — exact UnMugViolet/portfolio Button.vue */
+/* Classic XP Button — exact Windows XP portfolio Button.vue */
 .xp-classic-btn {
   background: linear-gradient(180deg, #ffffff, #ecebe5 86%, #d8d0c4);
   border: 1px solid #0c327d;

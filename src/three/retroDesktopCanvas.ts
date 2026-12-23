@@ -396,7 +396,7 @@ function drawXpBootStep2(
   );
   ctx.font = 'bold 18px "Tahoma", sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('UnMugViolet', width - 44, height - 44);
+  ctx.fillText('HostByNor', width - 44, height - 44);
 }
 
 function drawXpBootStep3(
@@ -504,7 +504,7 @@ function drawXpLoginLive(
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 38px "Trebuchet MS", sans-serif';
-    ctx.fillText('Paul xp', midX - 30, Math.round(height * 0.37));
+    ctx.fillText('Nor xp', midX - 30, Math.round(height * 0.37));
   }
 
   ctx.textAlign = 'right';
@@ -513,7 +513,7 @@ function drawXpLoginLive(
   ctx.font = '600 17px "Tahoma", sans-serif';
   ctx.fillText(t.loginToBegin, midX - 28, Math.round(height * 0.51));
 
-  // Right: Authentic XP user account entry (clean silver-framed avatar + Paul)
+  // Right: Authentic XP user account entry (clean silver-framed avatar + Nor)
   const cardX = midX + 34;
   const cardY = Math.round(height * 0.39);
   const avX = cardX + 12;
@@ -539,7 +539,7 @@ function drawXpLoginLive(
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#ffffff';
   ctx.font = '500 24px "Tahoma", sans-serif';
-  ctx.fillText('Paul', cardX + 92, cardY + 18);
+  ctx.fillText('Nor', cardX + 92, cardY + 18);
   ctx.fillStyle = '#dbeafe';
   ctx.font = '500 13.5px "Tahoma", sans-serif';
   ctx.fillText(t.loginSubtitle, cardX + 94, cardY + 52);
@@ -1035,7 +1035,7 @@ function drawLiveWindowBody(
     const t = XP_I18N[lang];
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(x, y, w, h);
-    const photo = getLoadedImage('/img/icons/cv/paul-jaguin-photo-cv.webp', onImageLoaded);
+    const photo = getLoadedImage('/img/icons/cv/tran-nhat-phuc-cv.webp', onImageLoaded);
     if (photo) {
       drawImageCover(ctx, photo, x + 12, y + 10, 52, 52);
     }
@@ -1043,7 +1043,7 @@ function drawLiveWindowBody(
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.font = 'bold 12px "Tahoma", sans-serif';
-    ctx.fillText('Paul Jaguin', x + 74, y + 14);
+    ctx.fillText('Trần Nhật Phúc (Nor)', x + 74, y + 14);
     ctx.font = '600 10px "Tahoma", sans-serif';
     ctx.fillText(t.yearsOld, x + 74, y + 30);
     ctx.font = 'bold 9.5px "Tahoma", sans-serif';
@@ -1269,7 +1269,7 @@ function drawLiveStartMenu(
   drawRoundedRect(ctx, x, y, w, h, [8, 8, 0, 0]);
   ctx.clip();
 
-  // Blue Header with Paul avatar
+  // Blue Header with Nor avatar
   const hdrH = 48;
   const hdrGrad = ctx.createLinearGradient(0, y, 0, y + hdrH);
   hdrGrad.addColorStop(0, '#3a8bf7');
@@ -1287,7 +1287,7 @@ function drawLiveStartMenu(
   ctx.font = 'bold 14px "Tahoma", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Paul', x + 50, y + hdrH / 2);
+  ctx.fillText('Nor', x + 50, y + hdrH / 2);
 
   // Orange accent strip
   ctx.fillStyle = '#f59e0b';

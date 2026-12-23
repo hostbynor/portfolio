@@ -73,12 +73,12 @@ export function createBioPaperTextures(
   ctx1.font = '600 22px "IBM Plex Mono", monospace';
   ctx1.fillText('01 / 02', W - 180, 96);
 
-  ctx1.font = '700 58px "DM Sans", sans-serif';
+  ctx1.font = '700 46px "DM Sans", sans-serif';
   ctx1.fillText(bio.greeting, 84, 185);
 
   ctx1.fillStyle = '#0752d6';
-  ctx1.font = '500 30px "DM Sans", sans-serif';
-  ctx1.fillText(bio.role, 84, 238);
+  ctx1.font = '500 28px "DM Sans", sans-serif';
+  ctx1.fillText(bio.role, 84, 236);
 
   // Horizontal ink divider
   ctx1.fillStyle = '#073a9f';
@@ -92,11 +92,11 @@ export function createBioPaperTextures(
     y += 28;
   }
 
-  // Contact footer on page 1
+  // Contact footer on page 1 (email, website & GitHub)
   ctx1.fillStyle = '#0752d6';
-  ctx1.font = '600 25px "IBM Plex Mono", monospace';
+  ctx1.font = '600 23px "IBM Plex Mono", monospace';
   ctx1.fillText(PORTFOLIO_PROFILE.email, 84, H - 150);
-  ctx1.fillText(PORTFOLIO_PROFILE.linkedinHandle, 84, H - 108);
+  ctx1.fillText(`${PORTFOLIO_PROFILE.websiteHost} · ${PORTFOLIO_PROFILE.githubHandle}`, 84, H - 108);
 
   // Bottom-right "Next page →" hitbox (matches UV x: 0.62..0.96, y: 0.02..0.17)
   ctx1.fillStyle = '#073a9f';

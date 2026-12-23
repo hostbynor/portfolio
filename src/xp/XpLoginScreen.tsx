@@ -62,13 +62,13 @@ export function XpLoginScreen({
               <div className="w-[58px] h-[58px] rounded-[5px] overflow-hidden border-2 border-[#dce8ff] group-hover:border-[#f6c72a] group-focus-visible:border-[#f6c72a] shadow-[0_2px_6px_rgba(0,0,0,0.38)] shrink-0 bg-[#1442A7] transition-colors">
                 <img
                   src="/img/profile-picture.webp"
-                  alt="Paul"
+                  alt="Trần Nhật Phúc (Nor)"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="min-w-0 pt-0.5">
                 <div className="text-[20px] sm:text-[22px] font-normal leading-tight text-white">
-                  Paul
+                  Nor
                 </div>
                 <div className="text-[12px] sm:text-[13px] text-[#dbeafe]/90 mt-0.5 leading-snug">
                   {t.loginSubtitle}

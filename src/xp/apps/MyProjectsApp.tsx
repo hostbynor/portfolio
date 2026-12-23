@@ -35,7 +35,7 @@ export function MyProjectsApp({
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-2 px-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-3 gap-y-2.5 px-2">
         {items.map((proj) => {
           const isFocused = focusedId === proj.id;
           return (
@@ -54,7 +54,7 @@ export function MyProjectsApp({
                 e.stopPropagation();
                 onSelectProject(proj);
               }}
-              className={`flex items-center gap-2.5 p-1 text-left focus:outline-none ${
+              className={`flex items-center gap-2.5 p-1 min-w-0 text-left focus:outline-none ${
                 isFocused ? 'xp-icon-active' : ''
               }`}
             >
@@ -66,9 +66,9 @@ export function MyProjectsApp({
                   isFocused ? 'xp-desktop-icon-selected' : ''
                 }`}
               />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <span
-                  className="inline-block text-[11px] font-normal leading-tight truncate px-1 py-0.5"
+                  className="inline-block max-w-full align-top text-[11px] font-normal leading-tight truncate px-1 py-0.5"
                   style={{
                     backgroundColor: isFocused ? '#0B61FF' : 'transparent',
                     color: isFocused ? '#ffffff' : '#000000',
@@ -101,12 +101,12 @@ export function MyProjectsApp({
         >
           {!selectedProject ? (
             <div className="pt-1">
-              {renderFolderGroup(t.websites, websites)}
               {renderFolderGroup(t.servers, servers)}
+              {renderFolderGroup(t.websites, websites)}
             </div>
           ) : (
             <article className="w-full max-w-[920px] pb-4 select-text">
-              {/* Exact UnMugViolet/portfolio Project Title & Date */}
+              {/* Project Title & Date */}
               <div className="mb-3">
                 <h2 className="xp-font-franklin text-[22px] sm:text-[24px] font-normal text-black leading-tight">
                   {selectedProject.title[lang]}
@@ -132,7 +132,7 @@ export function MyProjectsApp({
                 </div>
               </div>
 
-              {/* Unboxed Tech Stack Icon Strip matching repo *Content.vue */}
+              {/* Tech Stack Icon Strip */}
               <div className="flex flex-wrap items-end gap-x-5 gap-y-3 my-4">
                 {selectedProject.tools.map((tool) => (
                   <div key={tool.name} className="flex flex-col items-center gap-1">
@@ -148,24 +148,7 @@ export function MyProjectsApp({
                 ))}
               </div>
 
-              {/* Optional Hero Video (Homeserver assembly) */}
-              {selectedProject.heroVideo && (
-                <div className="my-4">
-                  <video
-                    controls
-                    muted
-                    loop
-                    autoPlay
-                    playsInline
-                    className="w-full max-w-[340px] bg-black border border-black/15"
-                  >
-                    <source src={selectedProject.heroVideo} type="video/mp4" />
-                    {t.videoNotSupported}
-                  </video>
-                </div>
-              )}
-
-              {/* Context */}
+              {/* Overview / Context */}
               <h3 className="xp-font-verdana text-[13px] font-bold text-black mt-4 mb-1.5">
                 {t.context}
               </h3>
@@ -189,43 +172,21 @@ export function MyProjectsApp({
                 </div>
               )}
 
-              {/* Simple Tasks Done (with optional inline Gemmyo videos) */}
+              {/* Technical Highlights */}
               {selectedProject.tasksSimple && selectedProject.tasksSimple[lang].length > 0 && (
                 <div className="mt-4">
                   <h3 className="xp-font-verdana text-[13px] font-bold text-black mb-1.5">
                     {t.tasksDone}
                   </h3>
                   <ul className="list-disc pl-4 space-y-1 text-[12px] leading-[1.45] text-black">
-                    {selectedProject.tasksSimple[lang].map((task, idx) => {
-                      const vid = selectedProject.gemmyoVideos?.find(
-                        (v) => v.beforeIndex === idx,
-                      );
-                      return (
-                        <li key={idx} className="space-y-2">
-                          <span>{task}</span>
-                          {vid && (
-                            <div className="my-2">
-                              <video
-                                controls
-                                muted
-                                loop
-                                playsInline
-                                className="w-full max-w-[520px] bg-black border border-black/15"
-                              >
-                                <source src={vid.webm} type="video/webm" />
-                                <source src={vid.mp4} type="video/mp4" />
-                                {t.videoNotSupported}
-                              </video>
-                            </div>
-                          )}
-                        </li>
-                      );
-                    })}
+                    {selectedProject.tasksSimple[lang].map((task, idx) => (
+                      <li key={idx}>{task}</li>
+                    ))}
                   </ul>
                 </div>
               )}
 
-              {/* Detailed Tasks + Screenshots (Aidella) */}
+              {/* Detailed Technical Sections */}
               {selectedProject.tasksDetailed && selectedProject.tasksDetailed[lang].length > 0 && (
                 <div className="mt-4">
                   <h3 className="xp-font-verdana text-[13px] font-bold text-black mb-2">
@@ -269,169 +230,32 @@ export function MyProjectsApp({
                 </div>
               )}
 
-              {/* Homeserver Technical Informations Tables (exact black-bordered layout) */}
-              {(selectedProject.componentsTable || selectedProject.hddTable) && (
-                <div className="mt-5">
+              {/* Related Links (for multi-repo & multi-service projects) */}
+              {selectedProject.extraLinks && selectedProject.extraLinks.length > 0 && (
+                <div className="mt-4">
                   <h3 className="xp-font-verdana text-[13px] font-bold text-black mb-1.5">
-                    {t.techInfo}
+                    {t.extraLinksTitle}
                   </h3>
-
-                  {selectedProject.componentsTable && (
-                    <div className="mb-5">
-                      <p className="text-[12px] underline text-black mb-2">
-                        {t.componentsDot}
-                      </p>
-                      <div className="overflow-x-auto">
-                        <table className="w-full border-collapse border border-black text-[11px] text-black">
-                          <thead>
-                            <tr className="bg-[#f3f4f6]">
-                              <th className="border border-black px-2 py-1.5 text-left font-normal w-[34%]">
-                                {t.components}
-                              </th>
-                              <th className="border border-black px-2 py-1.5 text-left font-normal w-[34%]">
-                                {t.models}
-                              </th>
-                              <th className="border border-black px-2 py-1.5 text-left font-normal w-[32%]">
-                                {t.links}
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {selectedProject.componentsTable.map((row, rIdx) => (
-                              <tr key={rIdx} className="bg-white">
-                                <td className="border border-black px-2 py-1.5">
-                                  {row.label[lang]}
-                                </td>
-                                <td className="border border-black px-2 py-1.5">
-                                  {row.model}
-                                </td>
-                                <td className="border border-black px-2 py-1.5">
-                                  <a
-                                    href={row.link}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-[#7e22ce] hover:underline"
-                                  >
-                                    {t.viewModel}
-                                  </a>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedProject.hddTable && (
-                    <div>
-                      <p className="text-[12px] underline text-black mb-2">
-                        {t.hddDots}
-                      </p>
-                      <div className="overflow-x-auto">
-                        <table className="w-full border-collapse border border-black text-[11px] text-black">
-                          <thead>
-                            <tr className="bg-[#f3f4f6]">
-                              <th className="border border-black px-2 py-1.5 text-left font-normal w-[28%]">
-                                {t.disks}
-                              </th>
-                              <th className="border border-black px-2 py-1.5 text-left font-normal w-[24%]">
-                                {t.model}
-                              </th>
-                              <th className="border border-black px-2 py-1.5 text-left font-normal w-[24%]">
-                                {t.quantity}
-                              </th>
-                              <th className="border border-black px-2 py-1.5 text-left font-normal w-[24%]">
-                                {t.link}
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {selectedProject.hddTable.map((row, rIdx) => (
-                              <tr key={rIdx} className="bg-white">
-                                <td className="border border-black px-2 py-1.5">
-                                  {row.label[lang]}
-                                </td>
-                                <td className="border border-black px-2 py-1.5">
-                                  {row.model}
-                                </td>
-                                <td className="border border-black px-2 py-1.5">
-                                  {row.quantity || '1'}
-                                </td>
-                                <td className="border border-black px-2 py-1.5">
-                                  <a
-                                    href={row.link}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-[#7e22ce] hover:underline"
-                                  >
-                                    {t.viewModel}
-                                  </a>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Design / Figma Embed (Pangaia & Clench) */}
-              {selectedProject.figmaEmbedUrl && (
-                <div className="mt-5">
-                  <h3 className="xp-font-verdana text-[13px] font-bold text-black mb-2">
-                    {t.design}
-                  </h3>
-                  <iframe
-                    title={`${selectedProject.name} Figma`}
-                    src={selectedProject.figmaEmbedUrl}
-                    allowFullScreen
-                    className="w-full h-[360px] border border-gray-300 bg-[#f8fafc]"
-                  />
-                </div>
-              )}
-
-              {/* Conceptual & Physical Data Models (Pangaia) */}
-              {selectedProject.cdm && (
-                <div className="mt-5">
-                  <h3 className="xp-font-verdana text-[13px] font-bold text-black mb-1">
-                    {t.cdmTitle}
-                  </h3>
-                  <p className="text-[12px] text-black mb-2">
-                    {selectedProject.cdm.caption[lang]}
-                  </p>
-                  <img
-                    src={selectedProject.cdm.src}
-                    alt={t.cdmTitle}
-                    loading="lazy"
-                    className="w-full max-w-[600px] h-auto border border-gray-300"
-                  />
-                </div>
-              )}
-
-              {selectedProject.pdm && (
-                <div className="mt-5">
-                  <h3 className="xp-font-verdana text-[13px] font-bold text-black mb-1">
-                    {t.pdmTitle}
-                  </h3>
-                  <p className="text-[12px] text-black mb-2">
-                    {selectedProject.pdm.caption[lang]}
-                  </p>
-                  <img
-                    src={selectedProject.pdm.src}
-                    alt={t.pdmTitle}
-                    loading="lazy"
-                    className="w-full max-w-[600px] h-auto border border-gray-300"
-                  />
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProject.extraLinks.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="xp-classic-btn inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] text-[#0831D9] hover:underline no-underline"
+                      >
+                        <span>{link.label[lang]}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
             </article>
           )}
         </div>
 
-        {/* Floating Bottom-Right Action Buttons matching UnMugViolet/portfolio *Content.vue */}
+        {/* Floating Bottom-Right Action Buttons */}
         {selectedProject && (selectedProject.websiteUrl || selectedProject.repoUrl) && (
           <div className="absolute bottom-3 right-5 flex items-center gap-2 z-10">
             {selectedProject.repoUrl && (
