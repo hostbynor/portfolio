@@ -1,13 +1,13 @@
-# Stage 1: Build static Vite bundle
-FROM node:22-alpine AS builder
+# Stage 1: Build static Vite bundle with Bun
+FROM oven/bun:1-slim AS builder
 
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install --legacy-peer-deps --no-audit --no-fund
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 COPY . .
-RUN npm run build
+RUN bun run build
 
 # Stage 2: Serve static assets with unprivileged NGINX (port 8080)
 FROM nginxinc/nginx-unprivileged:1.27-alpine
