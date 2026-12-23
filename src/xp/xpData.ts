@@ -605,44 +605,6 @@ export const XP_PROJECTS: XpProjectItem[] = [
     websiteUrl: 'https://kaiwatube.hostbynor.id.vn',
   },
   {
-    id: 'momo-trustloop',
-    category: 'websites',
-    name: 'MoMo TrustLoop',
-    slug: 'momo-trustloop',
-    icon: '/img/icons/services/business-website-icon-lg.webp',
-    title: {
-      en: 'MoMo TrustLoop v2 — AI Fraud-Prevention Workspace (MoMo Tech Contest 2026)',
-      vi: 'MoMo TrustLoop v2 — Không gian AI Phòng chống Gian lận (MoMo Tech Contest 2026)',
-    },
-    date: { en: '2026', vi: '2026' },
-    tools: [
-      { name: 'Next.js / TS', icon: '/img/icons/projects/tools/javascript.svg' },
-      { name: 'Supabase PG', icon: '/img/icons/projects/tools/mariadb.svg' },
-      { name: 'Docker', icon: '/img/icons/projects/tools/docker.svg' },
-      { name: 'Multi-LLM', icon: '/img/icons/projects/tools/web.svg' },
-    ],
-    context: {
-      en: [
-        'Multi-layered anti-scam and social-engineering transaction defense workspace built for MoMo Tech Contest 2026, deployed on Vercel (sin1 Fluid Compute) with Supabase PostgreSQL (ap-southeast-1).',
-      ],
-      vi: [
-        'Kiến trúc phòng vệ đa tầng chống thao túng tâm lý giao dịch tham dự MoMo Tech Contest 2026, triển khai trên Vercel (sin1 Fluid Compute) kết hợp Supabase PostgreSQL (ap-southeast-1).',
-      ],
-    },
-    tasksSimple: {
-      en: [
-        'Orchestrated Multi-LLM providers across FPT AI Factory, Google Gemini, and an interchangeable AWS Bedrock adapter.',
-        'Added `/api/health` readiness checks, multi-device test session isolation, and reproducible Dockerfile / docker-compose.yml configurations.',
-      ],
-      vi: [
-        'Điều phối Multi-LLM linh hoạt giữa FPT AI Factory, Google Gemini và adapter chuyển đổi sang AWS Bedrock.',
-        'Tích hợp endpoint kiểm tra sức khỏe `/api/health`, cô lập phiên kiểm thử đa thiết bị và đóng gói sẵn Dockerfile & docker-compose.yml.',
-      ],
-    },
-    repoUrl: 'https://github.com/Nor262/ShiftGen---MoMo-Tech-Contest',
-    websiteUrl: 'https://momo-trustloop.vercel.app',
-  },
-  {
     id: 'hostbynor-ecosystem',
     category: 'websites',
     name: 'HostByNor Web',

@@ -197,7 +197,16 @@ let tier1Promise: Promise<void> | null = null;
 let tier2Started = false;
 let preloadingStarted = false;
 
-export function preloadImage(url: string): Promise<void> {
+function yieldToMain(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  const win = window as unknown as { scheduler?: { yield?: () => Promise<void> } };
+  if (win.scheduler?.yield) {
+    return win.scheduler.yield();
+  }
+  return new Promise((resolve) => window.setTimeout(resolve, 0));
+}
+
+export function preloadImage(url: string, priority: 'low' | 'auto' = 'auto'): Promise<void> {
   if (typeof window === 'undefined' || typeof Image === 'undefined') {
     return Promise.resolve();
   }
@@ -212,6 +221,9 @@ export function preloadImage(url: string): Promise<void> {
   const p = new Promise<void>((resolve) => {
     const img = new Image();
     img.decoding = 'async';
+    if ('fetchPriority' in img) {
+      (img as HTMLImageElement & { fetchPriority: string }).fetchPriority = priority;
+    }
 
     let settled = false;
     const finish = (keep: boolean) => {
@@ -284,7 +296,11 @@ export function playPreloadedXpAudio(src: string, volume: number): void {
   }
 }
 
-async function preloadBatch(urls: string[], concurrency: number): Promise<void> {
+async function preloadBatch(
+  urls: string[],
+  concurrency: number,
+  priority: 'low' | 'auto' = 'auto',
+): Promise<void> {
   if (urls.length === 0) return;
   let cursor = 0;
   const workerCount = Math.min(concurrency, urls.length);
@@ -293,9 +309,14 @@ async function preloadBatch(urls: string[], concurrency: number): Promise<void> 
   for (let i = 0; i < workerCount; i++) {
     workers.push(
       (async () => {
+        let deadline = performance.now() + 50;
         while (cursor < urls.length) {
+          if (performance.now() >= deadline) {
+            await yieldToMain();
+            deadline = performance.now() + 50;
+          }
           const idx = cursor++;
-          await preloadImage(urls[idx]);
+          await preloadImage(urls[idx], priority);
         }
       })(),
     );
@@ -400,7 +421,7 @@ export function preloadBackgroundXpAssets(chunkSize = 6, concurrency = 4): void 
     if (offset >= queue.length) return;
     const slice = queue.slice(offset, offset + safeChunk);
     offset += safeChunk;
-    preloadBatch(slice, safeConcurrency).finally(() => {
+    preloadBatch(slice, safeConcurrency, 'low').finally(() => {
       if (offset < queue.length) {
         scheduleIdle(nextChunk);
       }

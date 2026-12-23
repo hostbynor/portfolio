@@ -719,6 +719,10 @@ button *,
   cursor: nwse-resize;
 }
 
+.xp-window-shell {
+  contain: layout style;
+}
+
 /* Subtle CRT Glass Scanlines & Phosphor Vignette over Windows XP (normal alpha blend mathematically identical to multiply without backdrop readback) */
 .crt-scanlines {
   position: absolute;

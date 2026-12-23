@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang } from '../data/portfolioData';
 import type { XpMonitorSnapshot } from '../three/retroDesktopCanvas';
 import {
@@ -31,18 +31,29 @@ import { XpPowerDialog, type XpPowerDialogMode } from './XpPowerDialog';
 import { XpStartMenu } from './XpStartMenu';
 import { XpTaskbar } from './XpTaskbar';
 import { XpWindow, type XpWindowRect } from './XpWindow';
-import { CalendarApp } from './apps/CalendarApp';
 import { ContactMeApp } from './apps/ContactMeApp';
 import { DocumentsApp, type DocId } from './apps/DocumentsApp';
-import { DoomApp } from './apps/DoomApp';
-import { MinesweeperApp } from './apps/MinesweeperApp';
-import { MusicApp } from './apps/MusicApp';
 import { MyCvApp } from './apps/MyCvApp';
 import { MyProjectsApp } from './apps/MyProjectsApp';
 import { NotepadApp } from './apps/NotepadApp';
-import { PicturesApp } from './apps/PicturesApp';
 import { ServicesApp } from './apps/ServicesApp';
 import { TerminalApp } from './apps/TerminalApp';
+
+const CalendarApp = lazy(() =>
+  import('./apps/CalendarApp').then((m) => ({ default: m.CalendarApp })),
+);
+const DoomApp = lazy(() =>
+  import('./apps/DoomApp').then((m) => ({ default: m.DoomApp })),
+);
+const MinesweeperApp = lazy(() =>
+  import('./apps/MinesweeperApp').then((m) => ({ default: m.MinesweeperApp })),
+);
+const MusicApp = lazy(() =>
+  import('./apps/MusicApp').then((m) => ({ default: m.MusicApp })),
+);
+const PicturesApp = lazy(() =>
+  import('./apps/PicturesApp').then((m) => ({ default: m.PicturesApp })),
+);
 
 const DESKTOP_APPS = XP_WINDOWS.filter((w) => w.onDesktop);
 const WINDOW_CONFIG_BY_ID = new Map<XpWindowId, XpWindowConfig>(
@@ -378,19 +389,33 @@ export function XpDesktop({
         );
       case 'pictures':
         return (
-          <PicturesApp
-            lang={lang}
-            activeIndex={activePictureIndex}
-            onSelectIndex={handleSelectPictureIndex}
-            onOpenWindow={handleOpenWindow}
-          />
+          <Suspense fallback={null}>
+            <PicturesApp
+              lang={lang}
+              activeIndex={activePictureIndex}
+              onSelectIndex={handleSelectPictureIndex}
+              onOpenWindow={handleOpenWindow}
+            />
+          </Suspense>
         );
       case 'music':
-        return <MusicApp lang={lang} volume={volume} />;
+        return (
+          <Suspense fallback={null}>
+            <MusicApp lang={lang} volume={volume} />
+          </Suspense>
+        );
       case 'calendar':
-        return <CalendarApp lang={lang} />;
+        return (
+          <Suspense fallback={null}>
+            <CalendarApp lang={lang} />
+          </Suspense>
+        );
       case 'minesweeper':
-        return <MinesweeperApp lang={lang} />;
+        return (
+          <Suspense fallback={null}>
+            <MinesweeperApp lang={lang} />
+          </Suspense>
+        );
       case 'notepad':
         return <NotepadApp value={notepadText} onChange={setNotepadText} />;
       case 'terminal':
@@ -402,7 +427,11 @@ export function XpDesktop({
           />
         );
       case 'doom':
-        return <DoomApp lang={lang} />;
+        return (
+          <Suspense fallback={null}>
+            <DoomApp lang={lang} />
+          </Suspense>
+        );
     }
   };
 

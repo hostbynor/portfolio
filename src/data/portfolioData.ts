@@ -6,7 +6,6 @@ export type ProjectId =
   | 'rest-vs-rabbitmq'
   | 'equipment-management'
   | 'kaiwatube'
-  | 'momo-trustloop'
   | 'hostbynor-ecosystem'
   | 'emoharmony';
 
@@ -147,7 +146,6 @@ export const BIO_CONTENT: Record<Lang, BioLocaleContent> = {
       'REST vs RabbitMQ',
       'Equipment Management',
       'KaiwaTube (AI / K3s)',
-      'MoMo TrustLoop v2',
       'HostByNor Ecosystem',
       'EmoHarmony (NCKH 2026)',
     ],
@@ -182,7 +180,6 @@ export const BIO_CONTENT: Record<Lang, BioLocaleContent> = {
       'REST vs RabbitMQ',
       'Equipment Management',
       'KaiwaTube (AI / K3s)',
-      'MoMo TrustLoop v2',
       'Hệ sinh thái HostByNor',
       'EmoHarmony (NCKH 2026)',
     ],
