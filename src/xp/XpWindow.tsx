@@ -239,7 +239,7 @@ export const XpWindow = memo(function XpWindow({
       aria-label={windowTitle}
       style={style}
       onMouseDown={onFocus}
-      className={`xp-window flex flex-col overflow-hidden rounded-t-lg border-[3px] shadow-2xl ${
+      className={`xp-window xp-window-shell flex flex-col overflow-hidden rounded-t-lg border-[3px] shadow-2xl ${
         isActive ? 'border-[#0831D9]' : 'border-[#6582F5]'
       }`}
     >

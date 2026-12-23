@@ -33,7 +33,7 @@ import {
 } from '../utils/workspaceMath';
 import { FilmGrain } from './FilmGrain';
 import { GlobeIcon } from './RetroIcons';
-import { RetroDesktop, type DesktopEntryRect } from './RetroDesktop';
+import { preloadXpDesktopChunk, RetroDesktop, type DesktopEntryRect } from './RetroDesktop';
 
 interface WorkspaceCanvasProps {
   lang: Lang;
@@ -211,6 +211,7 @@ export function WorkspaceCanvas({
     const perfProfile = probeBrowserPerformanceProfile();
     const isSoftwareGl = perfProfile.isSoftwareGl;
     const kickXpPreload = () => {
+      preloadXpDesktopChunk();
       startXpAssetPreloading({
         tier1Concurrency: perfProfile.tier1PreloadConcurrency,
         tier2Concurrency: perfProfile.tier2PreloadConcurrency,
@@ -241,15 +242,16 @@ export function WorkspaceCanvas({
     const dprGovernor = createAdaptiveDprGovernor({
       initialPixelRatio: perfProfile.pixelRatio,
       minPixelRatio: perfProfile.isLowEnd ? 0.85 : 1,
-      windowFrames: 24,
-      slowFrameThresholdMs: 23,
-      cooldownMs: 1200,
+      windowFrames: 45,
+      slowFrameThresholdMs: 26,
+      cooldownMs: 2500,
     });
 
     const scene = new THREE.Scene();
 
     let disposed = false;
     let assetLoaded = false;
+    let revealCompletedAtMs = autoStart ? performance.now() : Infinity;
     let requestImmediateDraw = () => {};
     let wakeRenderLoop = () => {};
 
@@ -787,9 +789,14 @@ export function WorkspaceCanvas({
           setLoadProgress(100);
           loadFinishTimer = window.setTimeout(() => {
             if (disposed) return;
+            window.clearTimeout(timeoutId);
+            timeoutId = 0;
             statusRef.current = 'ready';
             setStatus('ready');
             animStateRef.current.revealStartMs = performance.now();
+            lastTickMs = performance.now();
+            dprGovernor.reset();
+            wakeRenderLoop();
           }, 90);
         } else {
           loadProgressTimer = window.setTimeout(pollLoad, 50);
@@ -1160,6 +1167,8 @@ export function WorkspaceCanvas({
         }
         if (rev.done) {
           s.revealCompleted = true;
+          revealCompletedAtMs = nowMs;
+          dprGovernor.reset();
           kickXpPreload();
           if (!hintReadyRef.current) {
             hintReadyRef.current = true;
@@ -1238,16 +1247,15 @@ export function WorkspaceCanvas({
       // 4. Update procedural animations (steam, keyboard typing, plant sway, paper flip)
       let didRender = false;
       if (viewRef.current !== 'monitor' || phaseRef.current !== 'idle') {
-        controller.update(nowSec, reducedMotion);
-        if (diskShadowDirty || controller.consumeShadowDirty()) {
-          renderer.shadowMap.needsUpdate = true;
-        }
-        renderer.render(scene, camera);
-        updateLangToggleClip();
-        didRender = true;
-
-        // Adaptive DPR governor: if hardware GPU sustains < ~43 FPS, step down internal pixelRatio smoothly
-        if (!isSoftwareGl) {
+        // Adaptive DPR governor: evaluate & resize BEFORE render so WebGL backbuffer is never cleared after draw,
+        // and only after the intro reveal has finished & settled so initial load never triggers a false step-down.
+        if (
+          !isSoftwareGl &&
+          s.revealCompleted &&
+          !s.warpActive &&
+          !s.focusActive &&
+          nowMs - revealCompletedAtMs >= 1500
+        ) {
           const nextDpr = dprGovernor.sampleFrame(rawDtMs, nowMs);
           if (nextDpr !== null) {
             renderer.setPixelRatio(nextDpr);
@@ -1258,6 +1266,14 @@ export function WorkspaceCanvas({
             );
           }
         }
+
+        controller.update(nowSec, reducedMotion);
+        if (diskShadowDirty || controller.consumeShadowDirty()) {
+          renderer.shadowMap.needsUpdate = true;
+        }
+        renderer.render(scene, camera);
+        updateLangToggleClip();
+        didRender = true;
       }
 
       afterDraw(renderTick, didRender);

@@ -295,7 +295,7 @@ function drawXpShuttingDown(
 ): void {
   drawXpBlueShell(ctx, width, height);
 
-  const logoImg = getLoadedImage('/img/logo-portfolio-white.webp', onImageLoaded);
+  const logoImg = getLoadedImage('/img/nor-logo-white.webp', onImageLoaded);
   if (logoImg) {
     drawImageContain(ctx, logoImg, width * 0.31, Math.round(height * 0.31), width * 0.38, 126);
   }
@@ -349,7 +349,7 @@ function drawXpBootStep2(
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, width, height);
 
-  const logo = getLoadedImage('/img/logo-portfolio-white.webp', onImageLoaded);
+  const logo = getLoadedImage('/img/nor-logo-white.webp', onImageLoaded);
   if (logo) {
     drawImageContain(ctx, logo, width * 0.28, height * 0.24, width * 0.44, height * 0.26);
   }
@@ -431,7 +431,7 @@ function drawXpBootStep3(
   ctx.fillStyle = '#76b852';
   ctx.fillRect(0, height - botH, width, 2);
 
-  const logo = getLoadedImage('/img/logo-portfolio-black.webp', onImageLoaded);
+  const logo = getLoadedImage('/img/nor-logo-black.webp', onImageLoaded);
   if (logo) {
     drawImageContain(ctx, logo, width * 0.28, height * 0.32, width * 0.44, height * 0.28);
   }
@@ -495,8 +495,8 @@ function drawXpLoginLive(
   ctx.fillStyle = divGrad;
   ctx.fillRect(midX, topH + 40, 1.5, botY - topH - 80);
 
-  // Left: Real logo-portfolio-white.webp + instruction
-  const logoImg = getLoadedImage('/img/logo-portfolio-white.webp', onImageLoaded);
+  // Left: Real nor-logo-white.webp + instruction
+  const logoImg = getLoadedImage('/img/nor-logo-white.webp', onImageLoaded);
   if (logoImg) {
     drawImageContain(ctx, logoImg, midX - 275, Math.round(height * 0.30), 245, 132);
   } else {
@@ -519,7 +519,7 @@ function drawXpLoginLive(
   const avX = cardX + 12;
   const avY = cardY + 12;
   const avS = 64;
-  const avatarImg = getLoadedImage('/img/profile-picture.webp', onImageLoaded);
+  const avatarImg = getLoadedImage('/img/nor-avatar.webp', onImageLoaded);
   ctx.save();
   drawRoundedRect(ctx, avX, avY, avS, avS, 5);
   ctx.clip();
@@ -1277,7 +1277,7 @@ function drawLiveStartMenu(
   ctx.fillStyle = hdrGrad;
   ctx.fillRect(x, y, w, hdrH);
 
-  const av = getLoadedImage('/img/profile-picture.webp', onImageLoaded);
+  const av = getLoadedImage('/img/nor-avatar.webp', onImageLoaded);
   if (av) drawImageCover(ctx, av, x + 10, y + 8, 32, 32);
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 1.5;

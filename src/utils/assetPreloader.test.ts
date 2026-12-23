@@ -11,8 +11,8 @@ test('Tier 1 XP assets include wallpaper, logos, avatar, and all XP window icons
   const tier1 = getTier1XpAssets();
   assert.equal(new Set(tier1).size, tier1.length, 'Tier 1 must have no duplicates');
   assert.ok(tier1.includes('/img/office-picture.webp'));
-  assert.ok(tier1.includes('/img/logo-portfolio-white.webp'));
-  assert.ok(tier1.includes('/img/profile-picture.webp'));
+  assert.ok(tier1.includes('/img/nor-logo-white.webp'));
+  assert.ok(tier1.includes('/img/nor-avatar.webp'));
 
   for (const win of XP_WINDOWS) {
     assert.ok(tier1.includes(win.imgSrc), `Tier 1 missing imgSrc: ${win.imgSrc}`);

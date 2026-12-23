@@ -37,7 +37,7 @@ export function XpLoginScreen({
           {/* Left branding column */}
           <div className="w-full md:w-1/2 flex flex-col items-center md:items-end text-center md:text-right px-6 md:pl-10 md:pr-10">
             <img
-              src="/img/logo-portfolio-white.webp"
+              src="/img/nor-logo-white.webp"
               alt="Portfolio XP"
               className="w-48 sm:w-56 md:w-64 h-auto mb-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.22)]"
             />
@@ -61,7 +61,7 @@ export function XpLoginScreen({
             >
               <div className="w-[58px] h-[58px] rounded-[5px] overflow-hidden border-2 border-[#dce8ff] group-hover:border-[#f6c72a] group-focus-visible:border-[#f6c72a] shadow-[0_2px_6px_rgba(0,0,0,0.38)] shrink-0 bg-[#1442A7] transition-colors">
                 <img
-                  src="/img/profile-picture.webp"
+                  src="/img/nor-avatar.webp"
                   alt="Trần Nhật Phúc (Nor)"
                   className="w-full h-full object-cover"
                 />

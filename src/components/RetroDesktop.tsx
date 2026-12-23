@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Lang } from '../data/portfolioData';
 import {
   createInitialMonitorSnapshot,
@@ -10,9 +10,16 @@ import {
   preloadCriticalXpAssets,
 } from '../utils/assetPreloader';
 import { XpBootScreen, type XpPowerState } from '../xp/XpBootScreen';
-import { XpDesktop } from '../xp/XpDesktop';
 import { XpLoginScreen } from '../xp/XpLoginScreen';
 import { FilmGrain } from './FilmGrain';
+
+const XpDesktop = lazy(() =>
+  import('../xp/XpDesktop').then((m) => ({ default: m.XpDesktop })),
+);
+
+export function preloadXpDesktopChunk(): void {
+  void import('../xp/XpDesktop');
+}
 
 export interface DesktopEntryRect {
   x: number;
@@ -312,22 +319,24 @@ export function RetroDesktop({
         {/* Safe inner CRT glass viewport (flattens edge-to-edge without CRT effects in fullscreen mode) */}
         <div className={`xp-crt-viewport ${isFullscreen ? 'xp-crt-viewport-flat' : ''}`}>
           {powerState === 'desktop' ? (
-            <XpDesktop
-              key={sessionId}
-              active={active}
-              lang={lang}
-              onChangeLang={onChangeLang}
-              volume={volume}
-              onChangeVolume={setVolume}
-              isFullscreen={isFullscreen}
-              onToggleFullscreen={handleToggleFullscreen}
-              onSwitchUser={handleSwitchUser}
-              onLogOff={handleLogOff}
-              onTurnOff={handlePowerOff}
-              onRestart={handleRestart}
-              onZoomOutToDesk={handleZoomOutToDesk}
-              onSnapshotChange={onSnapshotChange}
-            />
+            <Suspense fallback={null}>
+              <XpDesktop
+                key={sessionId}
+                active={active}
+                lang={lang}
+                onChangeLang={onChangeLang}
+                volume={volume}
+                onChangeVolume={setVolume}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={handleToggleFullscreen}
+                onSwitchUser={handleSwitchUser}
+                onLogOff={handleLogOff}
+                onTurnOff={handlePowerOff}
+                onRestart={handleRestart}
+                onZoomOutToDesk={handleZoomOutToDesk}
+                onSnapshotChange={onSnapshotChange}
+              />
+            </Suspense>
           ) : powerState === 'login' ? (
             <XpLoginScreen
               lang={lang}
