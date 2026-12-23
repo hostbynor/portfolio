@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOOM (DOSBox WASM)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        font-family: Tahoma, Arial, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #000;
+      }
+      .canvas-wrap {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        overflow: hidden;
+      }
+      .dosbox-container {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #000 !important;
+      }
+      canvas#doom-canvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+        image-rendering: pixelated;
+        display: block;
+        outline: none;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background-color: #000;
+        background-image: url('/img/icons/doom/doom-background.webp');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      .overlay::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.58) 100%);
+        pointer-events: none;
+      }
+      .overlay.hidden {
+        display: none;
+      }
+      .start-btn {
+        position: relative;
+        z-index: 2;
+        background: none;
+        border: 0;
+        padding: 10px 20px;
+        color: #fff;
+        font-family: Tahoma, Arial, sans-serif;
+        font-size: 28px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+        cursor: pointer;
+        transition: transform 0.12s ease, color 0.12s ease;
+      }
+      .start-btn:hover {
+        color: #ffd584;
+        transform: scale(1.04);
+      }
+      .start-btn:active {
+        transform: scale(0.98);
+      }
+      .loader-box {
+        position: relative;
+        z-index: 2;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: min(300px, 78%);
+        background: rgba(8, 8, 12, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 16px;
+        border-radius: 3px;
+        color: #fff;
+      }
+      .loader-box.visible {
+        display: flex;
+      }
+      .loader-text {
+        font-size: 12px;
+        letter-spacing: 0.01em;
+        color: #f3f4f6;
+        text-align: center;
+      }
+      .loader-track {
+        width: 100%;
+        height: 8px;
+        background: #1c1c24;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        overflow: hidden;
+      }
+      .loader-bar {
+        width: 8%;
+        height: 100%;
+        background: linear-gradient(90deg, #dc2626 0%, #f97316 100%);
+        transition: width 0.15s ease-out;
+      }
+      .error-msg {
+        position: relative;
+        z-index: 2;
+        display: none;
+        max-width: 82%;
+        padding: 8px 12px;
+        background: rgba(127, 29, 29, 0.9);
+        border: 1px solid #f87171;
+        color: #fff;
+        font-size: 12px;
+        text-align: center;
+        border-radius: 2px;
+      }
+      .error-msg.visible {
+        display: block;
+      }
+      .powered {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        z-index: 2;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 11px;
+        text-shadow: 0 1px 3px #000;
+      }
+      .controls-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 4px 8px;
+        background: #141418;
+        border-top: 1px solid #2b2b34;
+        color: #d1d5db;
+        font-size: 11px;
+        line-height: 1.2;
+        flex-shrink: 0;
+      }
+      .controls-bar.visible {
+        display: flex;
+      }
+      .controls-hint {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .controls-hint b {
+        color: #f9fafb;
+      }
+      .ctrl-btn {
+        background: #272732;
+        color: #f3f4f6;
+        border: 1px solid #4b5563;
+        border-radius: 2px;
+        padding: 2px 8px;
+        font-size: 11px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .ctrl-btn:hover {
+        background: #374151;
+      }
+    </style>
+    <script src="/js-dos/js-dos.js"></script>
+  </head>
+  <body>
+    <div class="stage" data-doom-state="idle">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="doom-canvas" tabindex="0"></canvas>
+
+        <div class="overlay" id="overlay">
+          <button type="button" class="start-btn" id="start-btn">Click to start</button>
+          <div class="loader-box" id="loader-box" role="status" aria-live="polite">
+            <div class="loader-text" id="loader-text">Loading DOSBox WASM...</div>
+            <div class="loader-track">
+              <div class="loader-bar" id="loader-bar"></div>
+            </div>
+          </div>
+          <div class="error-msg" id="error-msg"></div>
+          <div class="powered">Powered by js-dos WASM</div>
+        </div>
+      </div>
+
+      <div class="controls-bar" id="controls-bar">
+        <span class="controls-hint" id="controls-hint">
+          <b>↑↓←→</b> Move · <b>A/D</b> Strafe · <b>S</b> Fire · <b>W</b> Open · <b>Space</b> Run · <b>Enter</b> Select · <b>Esc</b> Menu
+        </span>
+        <button type="button" class="ctrl-btn" id="restart-btn">Restart</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var isVi = params.get('lang') === 'vi';
+
+        var stage = document.querySelector('.stage');
+        var canvas = document.getElementById('doom-canvas');
+        var overlay = document.getElementById('overlay');
+        var startBtn = document.getElementById('start-btn');
+        var loaderBox = document.getElementById('loader-box');
+        var loaderText = document.getElementById('loader-text');
+        var loaderBar = document.getElementById('loader-bar');
+        var errorMsg = document.getElementById('error-msg');
+        var controlsBar = document.getElementById('controls-bar');
+        var controlsHint = document.getElementById('controls-hint');
+        var restartBtn = document.getElementById('restart-btn');
+
+        if (isVi) {
+          startBtn.textContent = 'Nhấn để bắt đầu';
+          restartBtn.textContent = 'Chơi lại';
+          controlsHint.innerHTML =
+            '<b>↑↓←→</b> Di chuyển · <b>A/D</b> Né ngang · <b>S</b> Bắn · <b>W</b> Mở cửa · <b>Space</b> Chạy · <b>Enter</b> Chọn · <b>Esc</b> Menu';
+        }
+
+        var activeCi = null;
+        var starting = false;
+
+        function setProgress(label, pct) {
+          loaderText.textContent = label;
+          loaderBar.style.width = Math.max(6, Math.min(100, Math.round(pct))) + '%';
+        }
+
+        function focusGame() {
+          try {
+            window.focus();
+            canvas.focus();
+          } catch (_) {}
+        }
+
+        function startDoom() {
+          if (starting) return;
+          if (typeof window.Dos !== 'function') {
+            errorMsg.textContent = isVi
+              ? 'Không thể tải trình giả lập js-dos.'
+              : 'Unable to load js-dos WASM runtime.';
+            errorMsg.classList.add('visible');
+            return;
+          }
+
+          starting = true;
+          stage.dataset.doomState = 'loading';
+          startBtn.style.display = 'none';
+          errorMsg.classList.remove('visible');
+          loaderBox.classList.add('visible');
+          setProgress(isVi ? 'Đang khởi động DOSBox WASM...' : 'Loading DOSBox WASM...', 15);
+
+          try {
+            window.Dos(canvas, {
+              wdosboxUrl: '/js-dos/wdosbox.js',
+              cycles: 'auto',
+              autolock: false,
+              onprogress: function (stageName, total, loaded) {
+                var ratio = total > 0 ? loaded / total : 0.4;
+                if (stageName && stageName.toLowerCase().indexOf('extract') !== -1) {
+                  setProgress(
+                    isVi ? 'Đang giải nén DOOM...' : 'Extracting DOOM...',
+                    55 + ratio * 38
+                  );
+                } else {
+                  setProgress(
+                    isVi ? 'Đang tải DOSBox WASM...' : 'Loading DOSBox WASM...',
+                    15 + ratio * 40
+                  );
+                }
+              },
+            }).ready(function (fs, main) {
+              setProgress(isVi ? 'Đang giải nén DOOM...' : 'Extracting DOOM...', 62);
+              fs.extract('/game/DOOM-@evilution.zip')
+                .then(function () {
+                  setProgress(isVi ? 'Đang khởi chạy DOOM.EXE...' : 'Starting DOOM.EXE...', 96);
+                  return main(['-c', 'cd DOOM', '-c', 'DOOM.EXE']);
+                })
+                .then(function (ci) {
+                  activeCi = ci;
+                  stage.dataset.doomState = 'running';
+                  overlay.classList.add('hidden');
+                  controlsBar.classList.add('visible');
+                  focusGame();
+                })
+                .catch(function (err) {
+                  starting = false;
+                  stage.dataset.doomState = 'error';
+                  loaderBox.classList.remove('visible');
+                  startBtn.style.display = '';
+                  errorMsg.textContent =
+                    (isVi ? 'Lỗi khi chạy DOOM: ' : 'Failed to start DOOM: ') +
+                    (err && err.message ? err.message : String(err));
+                  errorMsg.classList.add('visible');
+                });
+            });
+          } catch (err) {
+            starting = false;
+            stage.dataset.doomState = 'error';
+            loaderBox.classList.remove('visible');
+            startBtn.style.display = '';
+            errorMsg.textContent =
+              (isVi ? 'Lỗi khi khởi tạo DOSBox: ' : 'DOSBox initialization error: ') +
+              (err && err.message ? err.message : String(err));
+            errorMsg.classList.add('visible');
+          }
+        }
+
+        startBtn.addEventListener('click', startDoom);
+        restartBtn.addEventListener('click', function () {
+          if (activeCi && typeof activeCi.exit === 'function') {
+            try {
+              activeCi.exit();
+            } catch (_) {}
+          }
+          window.location.reload();
+        });
+
+        canvas.addEventListener('pointerdown', focusGame);
+        document.getElementById('canvas-wrap').addEventListener('pointerdown', focusGame);
+
+        // Prevent arrow keys & space from scrolling the iframe while playing DOOM
+        window.addEventListener(
+          'keydown',
+          function (e) {
+            if (
+              stage.dataset.doomState === 'running' &&
+              (e.key === 'ArrowUp' ||
+                e.key === 'ArrowDown' ||
+                e.key === 'ArrowLeft' ||
+                e.key === 'ArrowRight' ||
+                e.key === ' ')
+            ) {
+              e.preventDefault();
+            }
+          },
+          { passive: false }
+        );
+
+        // Cleanly shut down DOSBox WASM when closing the XP Doom window (zero memory leak)
+        window.addEventListener('pagehide', function () {
+          if (activeCi && typeof activeCi.exit === 'function') {
+            try {
+              activeCi.exit();
+            } catch (_) {}
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

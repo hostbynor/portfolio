@@ -1,1 +1,8 @@
-{"name":"Nor — Trần Nhật Phúc","description":"Portfolio cá nhân của Trần Nhật Phúc (Nor) — Developer, DevOps, Business Analyst tại hostbynor.id.vn. Phong cách Noir, Minimalism \u0026 Y2K.","requestFramePermissions":[],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}
+{
+  "name": "Paul Jaguin — 3D Desk & Windows XP Portfolio",
+  "description": "Interactive 3D retro workspace portfolio with a full Windows XP CRT desktop experience in English and Vietnamese.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
