@@ -1481,14 +1481,113 @@ button *,
   }
 }
 
+/* Bottom-left reduced-motion banner & toggle (only rendered when OS prefers-reduced-motion: reduce) */
+.ws-motion-banner,
+.ws-motion-chip {
+  z-index: 20;
+  position: fixed;
+  left: 22px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.8px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.ws-motion-chip {
+  padding: 6px 12px;
+  font-weight: 600;
+  transition: transform 0.14s, box-shadow 0.14s, background 0.14s;
+}
+
+.ws-motion-chip:hover {
+  background: #f4f1e6;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.ws-motion-banner-text {
+  white-space: nowrap;
+}
+
+.ws-motion-enable-btn {
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: filter 0.14s;
+}
+
+.ws-motion-enable-btn:hover {
+  filter: brightness(1.15);
+}
+
+.ws-motion-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.72;
+  transition: opacity 0.14s, background 0.14s;
+}
+
+.ws-motion-dismiss-btn:hover {
+  opacity: 1;
+  background: rgba(7, 58, 159, 0.1);
+}
+
+.ws-motion-chip:focus-visible,
+.ws-motion-enable-btn:focus-visible,
+.ws-motion-dismiss-btn:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .ws-motion-hide-mobile {
+    display: none;
+  }
+  .ws-motion-banner,
+  .ws-motion-chip {
+    left: 14px;
+    bottom: 14px;
+    max-width: calc(100vw - 110px);
+  }
+  .ws-motion-banner-text {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ws-grain {
+  :root:not([data-motion="full"]) .ws-grain {
     animation: none;
   }
-  .ws-back-btn,
-  .ws-top-hint,
-  .ws-top-hint-text,
-  .ws-caption {
+  :root:not([data-motion="full"]) .ws-back-btn,
+  :root:not([data-motion="full"]) .ws-top-hint,
+  :root:not([data-motion="full"]) .ws-top-hint-text,
+  :root:not([data-motion="full"]) .ws-caption {
     transition-duration: 0.01ms;
   }
 }
