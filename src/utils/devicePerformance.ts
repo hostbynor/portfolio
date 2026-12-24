@@ -97,6 +97,41 @@ export function detectPerformanceProfile(signals: PerformanceSignals): DevicePer
 }
 
 /**
+ * Classifies an already-created WebGL context without allocating or losing a temporary context.
+ */
+export function detectPerformanceProfileFromGl(
+  gl: WebGLRenderingContext | WebGL2RenderingContext | null | undefined,
+): DevicePerformanceProfile {
+  if (typeof window === 'undefined') {
+    return detectPerformanceProfile({ glRendererName: '', devicePixelRatio: 1 });
+  }
+
+  let glRendererName = '';
+  if (gl) {
+    try {
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      if (dbg) {
+        glRendererName = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+      }
+    } catch {
+      // Fall back to hardware signals if extension read fails
+    }
+  }
+
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const isTouchCoarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+
+  return detectPerformanceProfile({
+    glRendererName,
+    devicePixelRatio: window.devicePixelRatio || 1,
+    hardwareConcurrency: nav.hardwareConcurrency,
+    deviceMemory: nav.deviceMemory,
+    isTouchCoarse,
+    viewportWidth: window.innerWidth,
+  });
+}
+
+/**
  * Probes the current browser environment for GPU/CPU signals and cleanly releases
  * the temporary probe WebGL context so it never consumes a context slot.
  */
