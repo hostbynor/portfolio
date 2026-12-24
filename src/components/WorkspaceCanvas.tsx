@@ -17,6 +17,12 @@ import {
 import { startXpAssetPreloading } from '../utils/assetPreloader';
 import { detectPerformanceProfileFromGl } from '../utils/devicePerformance';
 import { createAdaptiveDprGovernor } from '../utils/fpsGovernor';
+import {
+  readMotionOverride,
+  resolveEffectiveReducedMotion,
+  writeMotionOverride,
+  type MotionOverride,
+} from '../utils/motionPreference';
 import { initSoundOnFirstGesture, playSound } from '../utils/soundEngine';
 import {
   clipPolygonNearPlane,
@@ -57,11 +63,10 @@ const DISK_LIFT_QUAT = new THREE.Quaternion().setFromEuler(
   new THREE.Euler(-0.56, -0.18, 0, 'YXZ'),
 );
 
-function shouldSkipLoading(initialMonitorOpen: boolean): boolean {
+function shouldSkipLoading(initialMonitorOpen: boolean, effectiveReducedMotion: boolean): boolean {
   if (typeof window === 'undefined') return initialMonitorOpen;
   const params = new URLSearchParams(window.location.search);
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  return params.get('autostart') === '1' || reduced || initialMonitorOpen;
+  return params.get('autostart') === '1' || effectiveReducedMotion || initialMonitorOpen;
 }
 
 export function WorkspaceCanvas({
@@ -69,7 +74,16 @@ export function WorkspaceCanvas({
   onChangeLang,
   initialMonitorOpen,
 }: WorkspaceCanvasProps) {
-  const skipInitialLoad = shouldSkipLoading(initialMonitorOpen);
+  const [osReducedMotion, setOsReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+      : false,
+  );
+  const [motionOverride, setMotionOverride] = useState<MotionOverride>(readMotionOverride);
+  const [motionBannerDismissed, setMotionBannerDismissed] = useState(false);
+
+  const effectiveReducedMotion = resolveEffectiveReducedMotion(osReducedMotion, motionOverride);
+  const skipInitialLoad = shouldSkipLoading(initialMonitorOpen, effectiveReducedMotion);
 
   const mainRef = useRef<HTMLElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -107,6 +121,8 @@ export function WorkspaceCanvas({
   phaseRef.current = phase;
   const hintReadyRef = useRef(hintReady);
   hintReadyRef.current = hintReady;
+  const reducedMotionRef = useRef<boolean>(effectiveReducedMotion);
+  reducedMotionRef.current = effectiveReducedMotion;
 
   // Shared animation refs mutated inside WebGL rAF without React re-renders
   const animStateRef = useRef({
@@ -136,11 +152,38 @@ export function WorkspaceCanvas({
     enterMonitor: (instant?: boolean) => void;
     exitMonitor: () => void;
     focusObject: (target: 'overview' | 'papers' | 'frame' | 'disk') => void;
+    replayIntro: () => void;
+    snapToReducedMotion: () => void;
   }>({
     enterMonitor: () => {},
     exitMonitor: () => {},
     focusObject: () => {},
+    replayIntro: () => {},
+    snapToReducedMotion: () => {},
   });
+
+  // Track live OS prefers-reduced-motion changes & sync CSS override attribute
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setOsReducedMotion(e.matches);
+    setOsReducedMotion(mq.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (osReducedMotion && motionOverride === 'full') {
+      document.documentElement.dataset.motion = 'full';
+    } else {
+      delete document.documentElement.dataset.motion;
+    }
+  }, [osReducedMotion, motionOverride]);
 
   // Sync language into 3D paper & monitor canvas textures
   useEffect(() => {
@@ -205,8 +248,7 @@ export function WorkspaceCanvas({
     if (!host) return;
 
     initSoundOnFirstGesture();
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const autoStart = shouldSkipLoading(initialMonitorOpen);
+    const autoStart = shouldSkipLoading(initialMonitorOpen, reducedMotionRef.current);
 
     // Create WebGLRenderer with safe fallback options so GPU/driver quirks never crash to a blank screen
     let renderer: THREE.WebGLRenderer | null = null;
@@ -604,7 +646,7 @@ export function WorkspaceCanvas({
       s.scrollTarget = 1;
       s.focusActive = false;
 
-      if (instant || reducedMotion) {
+      if (instant || reducedMotionRef.current) {
         s.warpActive = false;
         s.scrollCurrent = 1;
         applyCameraAtScroll(1);
@@ -646,7 +688,7 @@ export function WorkspaceCanvas({
       controller.setMonitorCanvasPaused(false);
       const s = animStateRef.current;
 
-      if (reducedMotion) {
+      if (reducedMotionRef.current) {
         s.warpActive = false;
         s.scrollCurrent = 0;
         s.scrollTarget = 0;
@@ -767,10 +809,62 @@ export function WorkspaceCanvas({
       setView(target);
     };
 
+    const replayIntro = () => {
+      if (disposed) return;
+      const s = animStateRef.current;
+      s.warpActive = false;
+      s.focusActive = false;
+      s.scrollCurrent = 0;
+      s.scrollTarget = 0;
+      s.diskLift = 0;
+      s.diskTarget = 0;
+      if (diskObj) {
+        diskObj.position.copy(DISK_REST_POS);
+        diskObj.quaternion.copy(DISK_REST_QUAT);
+      }
+      viewRef.current = 'overview';
+      phaseRef.current = 'idle';
+      setView('overview');
+      setPhase('idle');
+      if (headerRef.current) headerRef.current.style.opacity = '1';
+      if (mainRef.current) mainRef.current.dataset.scroll = '0.00';
+      controller.setReveal(0, 0.001);
+      camera.up.copy(WORLD_UP);
+      camera.position
+        .copy(OVERVIEW_TARGET)
+        .addScaledVector(OVERVIEW_DIR, computeOverviewDistance() * 1.9);
+      camera.lookAt(OVERVIEW_TARGET);
+      s.revealCompleted = false;
+      s.revealStartMs = performance.now();
+      revealCompletedAtMs = Infinity;
+      dprGovernor.reset();
+      lastTickMs = performance.now();
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      updateLangToggleClip(true);
+      wakeRenderLoop();
+    };
+
+    const snapToReducedMotion = () => {
+      if (disposed) return;
+      const s = animStateRef.current;
+      if (!s.revealCompleted) {
+        s.revealCompleted = true;
+        revealCompletedAtMs = performance.now();
+        controller.setReveal(1, 1);
+        applyCameraAtScroll(s.scrollCurrent);
+        renderer.shadowMap.needsUpdate = true;
+        renderer.render(scene, camera);
+        updateLangToggleClip(true);
+      }
+    };
+
     actionsRef.current = {
       enterMonitor: triggerEnterMonitor,
       exitMonitor: triggerExitMonitor,
       focusObject: triggerFocusObject,
+      replayIntro,
+      snapToReducedMotion,
     };
 
     // Initial reveal positioning
@@ -1185,7 +1279,7 @@ export function WorkspaceCanvas({
       // 1. 3.3s Intro reveal sequence
       if (!s.revealCompleted) {
         if (s.revealStartMs < 0) s.revealStartMs = nowMs;
-        const rev = computeRevealState(nowMs - s.revealStartMs, reducedMotion);
+        const rev = computeRevealState(nowMs - s.revealStartMs, reducedMotionRef.current);
         controller.setReveal(rev.lightProgress, rev.floorScale);
         const dist = computeOverviewDistance() * rev.cameraMultiplier;
         camera.up.copy(WORLD_UP);
@@ -1216,7 +1310,7 @@ export function WorkspaceCanvas({
         // 2b. Smooth floppy disk lift / return animation
         if (diskObj && (s.diskLift !== s.diskTarget)) {
           const prevLift = s.diskLift;
-          const liftSpeed = reducedMotion ? 1 : 1 - Math.exp(-8 * dtSec);
+          const liftSpeed = reducedMotionRef.current ? 1 : 1 - Math.exp(-8 * dtSec);
           s.diskLift += (s.diskTarget - s.diskLift) * liftSpeed;
           if (Math.abs(s.diskLift - s.diskTarget) < 0.001) s.diskLift = s.diskTarget;
           if (s.diskLift !== prevLift) {
@@ -1229,7 +1323,7 @@ export function WorkspaceCanvas({
 
         // 3. Camera transitions: either Focus view (papers/frame/disk) or exact CatmullRom scroll curve
         if (s.focusActive) {
-          const p = reducedMotion ? 1 : Math.min(1, (nowMs - s.focusStartMs) / FOCUS_DURATION_MS);
+          const p = reducedMotionRef.current ? 1 : Math.min(1, (nowMs - s.focusStartMs) / FOCUS_DURATION_MS);
           const e = easeInOutCubic(p);
           camera.position.lerpVectors(s.focusFromPos, s.focusToPos, e);
           camera.quaternion.slerpQuaternions(s.focusFromQuat, s.focusToQuat, e);
@@ -1251,7 +1345,7 @@ export function WorkspaceCanvas({
                 s.scrollCurrent,
                 s.scrollTarget,
                 step,
-                reducedMotion,
+                reducedMotionRef.current,
               );
               rem -= step;
             }
@@ -1260,7 +1354,7 @@ export function WorkspaceCanvas({
               s.scrollCurrent,
               s.scrollTarget,
               dtSec,
-              reducedMotion,
+              reducedMotionRef.current,
             );
           }
           if (s.scrollCurrent !== prev || s.scrollCurrent > 0 || s.scrollTarget > 0) {
@@ -1298,7 +1392,7 @@ export function WorkspaceCanvas({
           }
         }
 
-        controller.update(nowSec, reducedMotion);
+        controller.update(nowSec, reducedMotionRef.current);
         if (diskShadowDirty || controller.consumeShadowDirty()) {
           renderer.shadowMap.needsUpdate = true;
         }
@@ -1391,6 +1485,30 @@ export function WorkspaceCanvas({
       actionsRef.current.focusObject('overview');
     }
   }, []);
+
+  const handleEnableMotion = useCallback(() => {
+    playSound('click');
+    writeMotionOverride('full');
+    setMotionOverride('full');
+    setMotionBannerDismissed(false);
+    reducedMotionRef.current = false;
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.motion = 'full';
+    }
+    actionsRef.current.replayIntro();
+  }, []);
+
+  const handleReduceMotion = useCallback(() => {
+    playSound('click');
+    writeMotionOverride('system');
+    setMotionOverride('system');
+    setMotionBannerDismissed(false);
+    reducedMotionRef.current = osReducedMotion;
+    if (typeof document !== 'undefined') {
+      delete document.documentElement.dataset.motion;
+    }
+    actionsRef.current.snapToReducedMotion();
+  }, [osReducedMotion]);
 
   const copy = UI_COPY[lang];
   const isReady = status === 'ready';
@@ -1506,6 +1624,44 @@ export function WorkspaceCanvas({
           <span>←</span>
           <span>{copy.backToDesk}</span>
         </button>
+      )}
+
+      {/* Bottom-left Reduced Motion Notice / Toggle (only shown when OS prefers-reduced-motion: reduce) */}
+      {isReady && !isMonitor && osReducedMotion && motionOverride === 'full' && (
+        <button
+          type="button"
+          className={`ws-motion-chip ${showBackBtn ? 'ws-motion-hide-mobile' : ''}`}
+          onClick={handleReduceMotion}
+        >
+          <span>{copy.reduceMotion}</span>
+        </button>
+      )}
+      {isReady && !isMonitor && osReducedMotion && motionOverride !== 'full' && !motionBannerDismissed && (
+        <div
+          className={`ws-motion-banner ${showBackBtn ? 'ws-motion-hide-mobile' : ''}`}
+          role="region"
+          aria-label={copy.motionBanner}
+        >
+          <span className="ws-motion-banner-text">{copy.motionBanner}</span>
+          <button
+            type="button"
+            className="ws-motion-enable-btn"
+            onClick={handleEnableMotion}
+          >
+            {copy.enableMotion}
+          </button>
+          <button
+            type="button"
+            className="ws-motion-dismiss-btn"
+            aria-label={copy.dismissNoticeAria}
+            onClick={() => {
+              playSound('click');
+              setMotionBannerDismissed(true);
+            }}
+          >
+            ×
+          </button>
+        </div>
       )}
 
       {/* Bottom-right EN / VI Language Toggle on 3D View (pixel-exact blue on cream floor, white on blue background) */}

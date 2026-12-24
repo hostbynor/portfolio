@@ -72,6 +72,10 @@ export const UI_COPY: Record<
     paperNext: string;
     paperPrev: string;
     switchLangAria: string;
+    motionBanner: string;
+    enableMotion: string;
+    reduceMotion: string;
+    dismissNoticeAria: string;
   }
 > = {
   en: {
@@ -94,6 +98,10 @@ export const UI_COPY: Record<
     paperNext: 'Next page →',
     paperPrev: '← Previous page',
     switchLangAria: 'EN - Switch to Vietnamese',
+    motionBanner: 'Reduced motion is on',
+    enableMotion: 'Enable motion',
+    reduceMotion: 'Reduce motion',
+    dismissNoticeAria: 'Dismiss reduced motion notice',
   },
   vi: {
     contact: 'Liên hệ',
@@ -115,6 +123,10 @@ export const UI_COPY: Record<
     paperNext: 'Trang sau →',
     paperPrev: '← Trang trước',
     switchLangAria: 'VI - Chuyển sang tiếng Anh',
+    motionBanner: 'Hệ thống đang tắt chuyển động',
+    enableMotion: 'Bật hiệu ứng',
+    reduceMotion: 'Tắt hiệu ứng',
+    dismissNoticeAria: 'Đóng thông báo giảm chuyển động',
   },
 };
 
