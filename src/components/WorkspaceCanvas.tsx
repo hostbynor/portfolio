@@ -18,9 +18,7 @@ import { startXpAssetPreloading } from '../utils/assetPreloader';
 import { detectPerformanceProfileFromGl } from '../utils/devicePerformance';
 import { createAdaptiveDprGovernor } from '../utils/fpsGovernor';
 import {
-  readMotionOverride,
   resolveEffectiveReducedMotion,
-  writeMotionOverride,
   type MotionOverride,
 } from '../utils/motionPreference';
 import { initSoundOnFirstGesture, playSound } from '../utils/soundEngine';
@@ -79,8 +77,12 @@ export function WorkspaceCanvas({
       ? (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
       : false,
   );
-  const [motionOverride, setMotionOverride] = useState<MotionOverride>(readMotionOverride);
+  const [motionOverride, setMotionOverride] = useState<MotionOverride>('system');
   const [motionBannerDismissed, setMotionBannerDismissed] = useState(false);
+  const showPerfHud =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('perf') === '1';
+  const perfHudRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveReducedMotion = resolveEffectiveReducedMotion(osReducedMotion, motionOverride);
   const skipInitialLoad = shouldSkipLoading(initialMonitorOpen, effectiveReducedMotion);
@@ -152,14 +154,12 @@ export function WorkspaceCanvas({
     enterMonitor: (instant?: boolean) => void;
     exitMonitor: () => void;
     focusObject: (target: 'overview' | 'papers' | 'frame' | 'disk') => void;
-    replayIntro: () => void;
-    snapToReducedMotion: () => void;
+    replayFromLoading: () => void;
   }>({
     enterMonitor: () => {},
     exitMonitor: () => {},
     focusObject: () => {},
-    replayIntro: () => {},
-    snapToReducedMotion: () => {},
+    replayFromLoading: () => {},
   });
 
   // Track live OS prefers-reduced-motion changes & sync CSS override attribute
@@ -273,9 +273,9 @@ export function WorkspaceCanvas({
 
     const perfProfile = detectPerformanceProfileFromGl(renderer?.getContext());
     const isSoftwareGl = perfProfile.isSoftwareGl;
-    const kickXpPreload = () => {
+    const kickXpPreload = (): Promise<void> => {
       preloadXpDesktopChunk();
-      startXpAssetPreloading({
+      return startXpAssetPreloading({
         tier1Concurrency: perfProfile.tier1PreloadConcurrency,
         tier2Concurrency: perfProfile.tier2PreloadConcurrency,
         tier2ChunkSize: perfProfile.tier2PreloadChunkSize,
@@ -382,7 +382,7 @@ export function WorkspaceCanvas({
     controller.root.updateMatrixWorld(true);
 
     // Pre-computed unit circle samples for projecting the 3D cream floor disc into exact button-local clip-path
-    const FLOOR_RING_SAMPLES = 72;
+    const FLOOR_RING_SAMPLES = 28;
     const FLOOR_BASE_RADIUS = 1.42;
     const floorCos = new Float32Array(FLOOR_RING_SAMPLES);
     const floorSin = new Float32Array(FLOOR_RING_SAMPLES);
@@ -396,17 +396,27 @@ export function WorkspaceCanvas({
       y: 0,
       z: 0,
     }));
+    const screenPts: Array<{ x: number; y: number }> = new Array(FLOOR_RING_SAMPLES);
     const tmpFloorVec = new THREE.Vector3();
     let cachedHostRect: DOMRect | null = null;
     let cachedBtnRect: DOMRect | null = null;
     let cachedBtnEl: HTMLButtonElement | null = null;
     let lastClipRadius = -1;
     let lastClipCamElements: Float32Array | null = null;
+    let lastClipStr = '';
+
+    const setBlueClip = (blueLayer: HTMLSpanElement, next: string) => {
+      if (next !== lastClipStr) {
+        lastClipStr = next;
+        blueLayer.style.clipPath = next;
+      }
+    };
 
     const invalidateLangToggleRects = () => {
       cachedHostRect = null;
       cachedBtnRect = null;
       lastClipRadius = -1;
+      lastClipStr = '';
     };
 
     const updateLangToggleClip = (force = false) => {
@@ -418,13 +428,14 @@ export function WorkspaceCanvas({
         cachedBtnEl = btn;
         cachedBtnRect = null;
         lastClipRadius = -1;
+        lastClipStr = '';
       }
 
       const radius = FLOOR_BASE_RADIUS * controller.floorDisc.scale.x;
       if (radius < 0.02) {
         if (lastClipRadius !== 0 || force) {
           lastClipRadius = 0;
-          blueLayer.style.clipPath = 'polygon(0px 0px, 0px 0px, 0px 0px)';
+          setBlueClip(blueLayer, 'inset(100%)');
         }
         return;
       }
@@ -473,22 +484,40 @@ export function WorkspaceCanvas({
 
       const clipped = clipPolygonNearPlane(floorViewPts, Math.max(0.05, camera.near));
       if (clipped.length < 3) {
-        blueLayer.style.clipPath = 'polygon(0px 0px, 0px 0px, 0px 0px)';
+        setBlueClip(blueLayer, 'inset(100%)');
         return;
       }
 
       const hostRect = cachedHostRect;
       const btnRect = cachedBtnRect;
-      const screenPts: Array<{ x: number; y: number }> = new Array(clipped.length);
-      for (let i = 0; i < clipped.length; i++) {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      const count = clipped.length;
+      screenPts.length = count;
+      for (let i = 0; i < count; i++) {
         tmpFloorVec.set(clipped[i].x, clipped[i].y, clipped[i].z).applyMatrix4(projMatrix);
-        screenPts[i] = {
-          x: hostRect.left + (tmpFloorVec.x * 0.5 + 0.5) * hostRect.width,
-          y: hostRect.top + (1 - (tmpFloorVec.y * 0.5 + 0.5)) * hostRect.height,
-        };
+        const sx = hostRect.left + (tmpFloorVec.x * 0.5 + 0.5) * hostRect.width;
+        const sy = hostRect.top + (1 - (tmpFloorVec.y * 0.5 + 0.5)) * hostRect.height;
+        if (sx < minX) minX = sx;
+        if (sx > maxX) maxX = sx;
+        if (sy < minY) minY = sy;
+        if (sy > maxY) maxY = sy;
+        screenPts[i] = { x: sx, y: sy };
       }
 
-      blueLayer.style.clipPath = formatButtonClipPolygon(screenPts, btnRect);
+      if (
+        maxX < btnRect.left ||
+        minX > btnRect.right ||
+        maxY < btnRect.top ||
+        minY > btnRect.bottom
+      ) {
+        setBlueClip(blueLayer, 'inset(100%)');
+        return;
+      }
+
+      setBlueClip(blueLayer, formatButtonClipPolygon(screenPts, btnRect));
     };
 
     const computeOverviewDistance = () => {
@@ -809,98 +838,35 @@ export function WorkspaceCanvas({
       setView(target);
     };
 
-    const replayIntro = () => {
-      if (disposed) return;
-      const s = animStateRef.current;
-      s.warpActive = false;
-      s.focusActive = false;
-      s.scrollCurrent = 0;
-      s.scrollTarget = 0;
-      s.diskLift = 0;
-      s.diskTarget = 0;
-      if (diskObj) {
-        diskObj.position.copy(DISK_REST_POS);
-        diskObj.quaternion.copy(DISK_REST_QUAT);
-      }
-      viewRef.current = 'overview';
-      phaseRef.current = 'idle';
-      setView('overview');
-      setPhase('idle');
-      if (headerRef.current) headerRef.current.style.opacity = '1';
-      if (mainRef.current) mainRef.current.dataset.scroll = '0.00';
-      controller.setReveal(0, 0.001);
-      camera.up.copy(WORLD_UP);
-      camera.position
-        .copy(OVERVIEW_TARGET)
-        .addScaledVector(OVERVIEW_DIR, computeOverviewDistance() * 1.9);
-      camera.lookAt(OVERVIEW_TARGET);
-      s.revealCompleted = false;
-      s.revealStartMs = performance.now();
-      revealCompletedAtMs = Infinity;
-      dprGovernor.reset();
-      lastTickMs = performance.now();
-      renderer.shadowMap.needsUpdate = true;
-      renderer.render(scene, camera);
-      updateLangToggleClip(true);
-      wakeRenderLoop();
-    };
-
-    const snapToReducedMotion = () => {
-      if (disposed) return;
-      const s = animStateRef.current;
-      if (!s.revealCompleted) {
-        s.revealCompleted = true;
-        revealCompletedAtMs = performance.now();
-        controller.setReveal(1, 1);
-        applyCameraAtScroll(s.scrollCurrent);
-        renderer.shadowMap.needsUpdate = true;
-        renderer.render(scene, camera);
-        updateLangToggleClip(true);
-      }
-    };
-
-    actionsRef.current = {
-      enterMonitor: triggerEnterMonitor,
-      exitMonitor: triggerExitMonitor,
-      focusObject: triggerFocusObject,
-      replayIntro,
-      snapToReducedMotion,
-    };
-
-    // Initial reveal positioning
-    if (autoStart) {
-      controller.setReveal(1, 1);
-      animStateRef.current.revealCompleted = true;
-      if (initialMonitorOpen) {
-        applyCameraAtScroll(1);
-      } else {
-        applyCameraAtScroll(0);
-      }
-    } else {
-      controller.setReveal(0, 0.001);
-      camera.up.copy(WORLD_UP);
-      camera.position
-        .copy(OVERVIEW_TARGET)
-        .addScaledVector(OVERVIEW_DIR, computeOverviewDistance() * 1.9);
-      camera.lookAt(OVERVIEW_TARGET);
-    }
-
-    // Authentic preloader orchestration: wait for fonts + texture + smooth minimum loading card beat
     let loadProgressTimer = 0;
     let loadFinishTimer = 0;
-    if (!autoStart) {
+    let rafId = 0;
+    let timeoutId = 0;
+    let lastTickMs = performance.now();
+
+    const startLoadingSequence = () => {
+      window.clearTimeout(loadProgressTimer);
+      window.clearTimeout(loadFinishTimer);
       const loadStartMs = performance.now();
       let fontsReady = false;
+      let xpTier1Ready = false;
       const fontsPromise = document.fonts?.ready ?? Promise.resolve();
       fontsPromise.then(() => {
         fontsReady = true;
+      });
+      // Preload Windows XP Tier-1 assets + fonts + XpDesktop chunk during Loading screen
+      kickXpPreload().then(() => {
+        xpTier1Ready = true;
       });
 
       const pollLoad = () => {
         if (disposed) return;
         const elapsed = performance.now() - loadStartMs;
         const timeRatio = Math.min(1, elapsed / MIN_LOADING_MS);
-        const assetWeight = (fontsReady ? 0.45 : 0.12) + (assetLoaded ? 0.55 : 0.15);
+        const assetWeight =
+          (fontsReady ? 0.3 : 0.08) +
+          (assetLoaded ? 0.35 : 0.1) +
+          (xpTier1Ready ? 0.35 : 0.08);
         const pct = Math.min(
           98,
           Math.max(14, Math.round((timeRatio * 0.65 + assetWeight * 0.35) * 100)),
@@ -908,7 +874,8 @@ export function WorkspaceCanvas({
         setLoadProgress(pct);
 
         const readyToLaunch =
-          (elapsed >= MIN_LOADING_MS && fontsReady && assetLoaded) || elapsed >= 1800;
+          (elapsed >= MIN_LOADING_MS && fontsReady && assetLoaded && xpTier1Ready) ||
+          elapsed >= 1800;
 
         if (readyToLaunch) {
           setLoadProgress(100);
@@ -928,6 +895,82 @@ export function WorkspaceCanvas({
         }
       };
       loadProgressTimer = window.setTimeout(pollLoad, 50);
+    };
+
+    const replayFromLoading = () => {
+      if (disposed) return;
+      window.clearTimeout(phaseTimer);
+      window.clearTimeout(loadProgressTimer);
+      window.clearTimeout(loadFinishTimer);
+      window.clearTimeout(timeoutId);
+      timeoutId = 0;
+
+      const s = animStateRef.current;
+      s.warpActive = false;
+      s.focusActive = false;
+      s.scrollCurrent = 0;
+      s.scrollTarget = 0;
+      s.diskLift = 0;
+      s.diskTarget = 0;
+      if (diskObj) {
+        diskObj.position.copy(DISK_REST_POS);
+        diskObj.quaternion.copy(DISK_REST_QUAT);
+      }
+
+      viewRef.current = 'overview';
+      phaseRef.current = 'idle';
+      setView('overview');
+      setPhase('idle');
+      setHintReady(false);
+      hintReadyRef.current = false;
+      if (headerRef.current) headerRef.current.style.opacity = '1';
+      if (mainRef.current) mainRef.current.dataset.scroll = '0.00';
+
+      statusRef.current = 'loading';
+      setStatus('loading');
+      setLoadProgress(14);
+
+      controller.setReveal(0, 0.001);
+      camera.up.copy(WORLD_UP);
+      camera.position
+        .copy(OVERVIEW_TARGET)
+        .addScaledVector(OVERVIEW_DIR, computeOverviewDistance() * 1.9);
+      camera.lookAt(OVERVIEW_TARGET);
+      s.revealCompleted = false;
+      s.revealStartMs = -1;
+      revealCompletedAtMs = Infinity;
+      dprGovernor.reset();
+      lastTickMs = performance.now();
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      updateLangToggleClip(true);
+      startLoadingSequence();
+    };
+
+    actionsRef.current = {
+      enterMonitor: triggerEnterMonitor,
+      exitMonitor: triggerExitMonitor,
+      focusObject: triggerFocusObject,
+      replayFromLoading,
+    };
+
+    // Initial reveal positioning
+    if (autoStart) {
+      controller.setReveal(1, 1);
+      animStateRef.current.revealCompleted = true;
+      if (initialMonitorOpen) {
+        applyCameraAtScroll(1);
+      } else {
+        applyCameraAtScroll(0);
+      }
+    } else {
+      controller.setReveal(0, 0.001);
+      camera.up.copy(WORLD_UP);
+      camera.position
+        .copy(OVERVIEW_TARGET)
+        .addScaledVector(OVERVIEW_DIR, computeOverviewDistance() * 1.9);
+      camera.lookAt(OVERVIEW_TARGET);
+      startLoadingSequence();
     }
 
     // Coalesced resize listener (at most 1 WebGL resize/render per animation frame)
@@ -1196,12 +1239,26 @@ export function WorkspaceCanvas({
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
 
     // Software-WebGL-friendly frame pacing (WebGL2 fenceSync + pause on SwiftShader)
-    let rafId = 0;
-    let timeoutId = 0;
-    let lastTickMs = performance.now();
     const rawGl = renderer.getContext();
     const isWebGL2 =
       typeof WebGL2RenderingContext !== 'undefined' && rawGl instanceof WebGL2RenderingContext;
+    let perfGpuLabel = '';
+    if (showPerfHud) {
+      try {
+        const dbg = rawGl.getExtension('WEBGL_debug_renderer_info');
+        if (dbg) {
+          perfGpuLabel = String(rawGl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '')
+            .replace(/^ANGLE\s*\(/i, '')
+            .replace(/\)$/, '')
+            .slice(0, 42);
+        }
+      } catch {
+        perfGpuLabel = '';
+      }
+    }
+    let perfFrames = 0;
+    let perfDtSum = 0;
+    let perfLastSampleMs = performance.now();
 
     const afterDraw = (next: () => void, didRender: boolean) => {
       if (disposed || document.hidden) return;
@@ -1294,7 +1351,6 @@ export function WorkspaceCanvas({
           s.revealCompleted = true;
           revealCompletedAtMs = nowMs;
           dprGovernor.reset();
-          kickXpPreload();
           if (!hintReadyRef.current) {
             hintReadyRef.current = true;
             setHintReady(true);
@@ -1399,6 +1455,23 @@ export function WorkspaceCanvas({
         renderer.render(scene, camera);
         updateLangToggleClip();
         didRender = true;
+
+        if (showPerfHud && perfHudRef.current && rawDtMs > 0 && rawDtMs < 500) {
+          perfFrames += 1;
+          perfDtSum += rawDtMs;
+          const elapsedPerf = nowMs - perfLastSampleMs;
+          if (elapsedPerf >= 500) {
+            const fps = Math.round((perfFrames * 1000) / elapsedPerf);
+            const avgMs = perfDtSum / perfFrames;
+            const trisK = (renderer.info.render.triangles / 1000).toFixed(1);
+            perfHudRef.current.textContent =
+              `${fps} FPS · ${avgMs.toFixed(1)}ms · dpr ${renderer.getPixelRatio()} · ${perfProfile.tier} · ${renderer.info.render.calls} draws · ${trisK}k tris` +
+              (perfGpuLabel ? ` · ${perfGpuLabel}` : '');
+            perfFrames = 0;
+            perfDtSum = 0;
+            perfLastSampleMs = nowMs;
+          }
+        }
       }
 
       afterDraw(renderTick, didRender);
@@ -1488,27 +1561,14 @@ export function WorkspaceCanvas({
 
   const handleEnableMotion = useCallback(() => {
     playSound('click');
-    writeMotionOverride('full');
     setMotionOverride('full');
-    setMotionBannerDismissed(false);
+    setMotionBannerDismissed(true);
     reducedMotionRef.current = false;
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.motion = 'full';
     }
-    actionsRef.current.replayIntro();
+    actionsRef.current.replayFromLoading();
   }, []);
-
-  const handleReduceMotion = useCallback(() => {
-    playSound('click');
-    writeMotionOverride('system');
-    setMotionOverride('system');
-    setMotionBannerDismissed(false);
-    reducedMotionRef.current = osReducedMotion;
-    if (typeof document !== 'undefined') {
-      delete document.documentElement.dataset.motion;
-    }
-    actionsRef.current.snapToReducedMotion();
-  }, [osReducedMotion]);
 
   const copy = UI_COPY[lang];
   const isReady = status === 'ready';
@@ -1626,16 +1686,10 @@ export function WorkspaceCanvas({
         </button>
       )}
 
-      {/* Bottom-left Reduced Motion Notice / Toggle (only shown when OS prefers-reduced-motion: reduce) */}
-      {isReady && !isMonitor && osReducedMotion && motionOverride === 'full' && (
-        <button
-          type="button"
-          className={`ws-motion-chip ${showBackBtn ? 'ws-motion-hide-mobile' : ''}`}
-          onClick={handleReduceMotion}
-        >
-          <span>{copy.reduceMotion}</span>
-        </button>
-      )}
+      {/* Hidden Live Perf Diagnostic HUD (enabled only via ?perf=1) */}
+      {showPerfHud && <div ref={perfHudRef} className="ws-perf-hud" aria-hidden="true" />}
+
+      {/* Bottom-left Reduced Motion Notice (only shown when OS prefers-reduced-motion: reduce; hides after clicking Enable motion until reload) */}
       {isReady && !isMonitor && osReducedMotion && motionOverride !== 'full' && !motionBannerDismissed && (
         <div
           className={`ws-motion-banner ${showBackBtn ? 'ws-motion-hide-mobile' : ''}`}

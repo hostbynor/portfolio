@@ -435,15 +435,20 @@ export function preloadBackgroundXpAssets(chunkSize = 6, concurrency = 4): void 
  * Starts Tier 1 + Tier 2 Windows XP image/font preloading without competing with the initial 3D intro animation.
  * Safe to call multiple times.
  */
-export function startXpAssetPreloading(config: PreloadConcurrencyConfig = {}): void {
-  if (typeof window === 'undefined' || preloadingStarted) return;
+export function startXpAssetPreloading(config: PreloadConcurrencyConfig = {}): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (preloadingStarted) {
+    return tier1Promise ?? Promise.resolve();
+  }
   preloadingStarted = true;
   const t1 = config.tier1Concurrency ?? 6;
   const t2 = config.tier2Concurrency ?? 4;
   const chunk = config.tier2ChunkSize ?? 6;
-  preloadCriticalXpAssets(t1).finally(() => {
+  const p = preloadCriticalXpAssets(t1);
+  p.finally(() => {
     preloadBackgroundXpAssets(chunk, t2);
   });
+  return p;
 }
 
 /**

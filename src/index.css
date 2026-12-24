@@ -1481,9 +1481,8 @@ button *,
   }
 }
 
-/* Bottom-left reduced-motion banner & toggle (only rendered when OS prefers-reduced-motion: reduce) */
-.ws-motion-banner,
-.ws-motion-chip {
+/* Bottom-left reduced-motion banner (only rendered when OS prefers-reduced-motion: reduce) */
+.ws-motion-banner {
   z-index: 20;
   position: fixed;
   left: 22px;
@@ -1503,16 +1502,22 @@ button *,
   line-height: 1.2;
 }
 
-.ws-motion-chip {
-  padding: 6px 12px;
-  font-weight: 600;
-  transition: transform 0.14s, box-shadow 0.14s, background 0.14s;
-}
-
-.ws-motion-chip:hover {
-  background: #f4f1e6;
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--ink);
+.ws-perf-hud {
+  z-index: 9999;
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(5, 12, 32, 0.84);
+  color: #e9e5d9;
+  border: 1px solid rgba(233, 229, 217, 0.28);
+  font-family: var(--font-retro);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .ws-motion-banner-text {
@@ -1558,7 +1563,6 @@ button *,
   background: rgba(7, 58, 159, 0.1);
 }
 
-.ws-motion-chip:focus-visible,
 .ws-motion-enable-btn:focus-visible,
 .ws-motion-dismiss-btn:focus-visible {
   outline: 2px solid var(--paper);
@@ -1569,8 +1573,7 @@ button *,
   .ws-motion-hide-mobile {
     display: none;
   }
-  .ws-motion-banner,
-  .ws-motion-chip {
+  .ws-motion-banner {
     left: 14px;
     bottom: 14px;
     max-width: calc(100vw - 110px);

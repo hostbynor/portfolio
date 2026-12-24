@@ -1025,7 +1025,7 @@ export function buildWorkspaceScene(
   addRBox(kbGroup, [0.55, 0.025, 0.19], [0, 0.013, 0], mat.plastic, 0.007, 0.0026);
   addRBox(kbGroup, [0.528, 0.005, 0.17], [0, 0.0265, 0], mat.ivoryDark, 0.003, 0.001);
 
-  const keyBaseGeo = new RoundedBoxGeometry(0.0195, 0.011, 0.021, 1, 0.002);
+  const keyBaseGeo = new THREE.BoxGeometry(0.0195, 0.011, 0.021);
   const staticKeyGeos: THREE.BufferGeometry[] = [];
   const animatedKeyMap = new Map<AnimatedKeyId, THREE.Group>();
   const animatedKeySet = new Set<string>(ANIMATED_KEYBOARD_KEYS);
