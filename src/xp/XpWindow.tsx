@@ -124,7 +124,7 @@ export const XpWindow = memo(function XpWindow({
         x: 0,
         y: 0,
         width: window.innerWidth,
-        height: Math.max(200, window.innerHeight - 32),
+        height: Math.max(200, window.innerHeight - 30),
       });
     } else {
       onRectChangeRef.current({
@@ -215,9 +215,9 @@ export const XpWindow = memo(function XpWindow({
   const style: CSSProperties = isFull
     ? {
         position: 'absolute',
-        inset: '0 0 32px 0',
+        inset: '0 0 30px 0',
         width: '100%',
-        height: 'calc(100% - 32px)',
+        height: 'calc(100% - 30px)',
         zIndex,
       }
     : {

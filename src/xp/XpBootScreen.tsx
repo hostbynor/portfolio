@@ -25,15 +25,15 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
         aria-label={welcomeLabel}
         className="xp-login-root relative w-full h-full flex flex-col justify-between overflow-hidden select-none"
       >
-        <div className="xp-login-topbar w-full h-[10.5%] min-h-[54px] max-h-[96px] shrink-0" />
+        <div className="xp-login-topbar w-full h-[10.5%] min-h-[44px] sm:min-h-[54px] max-h-[96px] shrink-0" />
 
-        <div className="flex-1 flex items-center justify-center px-6 text-center">
+        <div className="flex-1 min-h-0 flex items-center justify-center px-6 text-center">
           <h1 className="xp-welcome-heading text-white text-[40px] sm:text-[48px] md:text-[54px] font-bold italic tracking-[-0.015em] leading-none">
             {welcomeLabel}
           </h1>
         </div>
 
-        <div className="xp-login-botbar w-full h-[12%] min-h-[72px] max-h-[106px] shrink-0" />
+        <div className="xp-login-botbar w-full h-[12%] min-h-[58px] sm:min-h-[72px] max-h-[106px] shrink-0" />
       </section>
     );
   }
@@ -48,9 +48,9 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
         aria-label={shuttingDownText}
         className="xp-login-root relative w-full h-full flex flex-col justify-between overflow-hidden select-none"
       >
-        <div className="xp-login-topbar w-full h-[10.5%] min-h-[54px] max-h-[96px] shrink-0" />
+        <div className="xp-login-topbar w-full h-[10.5%] min-h-[44px] sm:min-h-[54px] max-h-[96px] shrink-0" />
 
-        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center -mt-4">
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-6 text-center -mt-4">
           <img
             src="/img/nor-logo-white.webp"
             alt="Portfolio XP"
@@ -61,7 +61,7 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
           </p>
         </div>
 
-        <div className="xp-login-botbar w-full h-[12%] min-h-[72px] max-h-[106px] shrink-0" />
+        <div className="xp-login-botbar w-full h-[12%] min-h-[58px] sm:min-h-[72px] max-h-[106px] shrink-0" />
       </section>
     );
   }
@@ -118,9 +118,9 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
       aria-label="Windows XP Loading"
       className="xp-login-root relative w-full h-full flex flex-col justify-between overflow-hidden select-none"
     >
-      <div className="xp-login-topbar w-full h-[14%] min-h-[58px] max-h-[112px] shrink-0" />
+      <div className="xp-login-topbar w-full h-[14%] min-h-[44px] sm:min-h-[58px] max-h-[112px] shrink-0" />
 
-      <div className="flex-1 flex items-center justify-center px-6">
+      <div className="flex-1 min-h-0 flex items-center justify-center px-6">
         <img
           src="/img/nor-logo-black.webp"
           alt="Portfolio XP Loading"
@@ -128,7 +128,7 @@ export function XpBootScreen({ phase, lang }: XpBootScreenProps) {
         />
       </div>
 
-      <div className="xp-boot-botbar w-full h-[18%] min-h-[84px] max-h-[132px] shrink-0" />
+      <div className="xp-boot-botbar w-full h-[18%] min-h-[60px] sm:min-h-[84px] max-h-[132px] shrink-0" />
     </section>
   );
 }

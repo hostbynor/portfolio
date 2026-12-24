@@ -29,10 +29,10 @@ export function XpLoginScreen({
       }}
     >
       {/* Top dark royal blue bar */}
-      <div className="xp-login-topbar w-full h-[10.5%] min-h-[54px] max-h-[96px] shrink-0" />
+      <div className="xp-login-topbar w-full h-[10.5%] min-h-[44px] sm:min-h-[54px] max-h-[96px] shrink-0" />
 
       {/* Center periwinkle-blue stage with exact 50/50 Windows XP Welcome split extending to right edge */}
-      <div className="flex-1 flex items-center justify-center">
+      <div className="flex-1 min-h-0 flex items-center justify-center">
         <div className="w-full h-full flex flex-col md:flex-row items-center justify-center gap-6 md:gap-0">
           {/* Left branding column */}
           <div className="w-full md:w-1/2 flex flex-col items-center md:items-end text-center md:text-right px-6 md:pl-10 md:pr-10">
@@ -80,8 +80,8 @@ export function XpLoginScreen({
       </div>
 
       {/* Bottom dark royal blue bar with Turn off computer + explainer + EN/VI switcher */}
-      <div className="xp-login-botbar w-full h-[12%] min-h-[72px] max-h-[106px] shrink-0 px-6 sm:px-10 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
+      <div className="xp-login-botbar w-full h-[12%] min-h-[58px] sm:min-h-[72px] max-h-[106px] shrink-0 px-4 sm:px-10 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 sm:gap-6">
           {/* Turn off computer -> real shutdown & exit to 3D desk */}
           <button
             type="button"

@@ -22,10 +22,10 @@ export function XpStartMenu({
     <aside
       role="menu"
       aria-label="Start Menu"
-      className="xp-start-menu absolute left-0 bottom-[30px] w-[336px] sm:w-[412px] max-w-[94vw] rounded-t-[6px] overflow-hidden shadow-2xl border border-[#0f48b5] z-[120] select-none"
+      className="xp-start-menu absolute left-0 bottom-[30px] w-[336px] sm:w-[412px] max-w-[94vw] max-h-[calc(100%-34px)] flex flex-col rounded-t-[6px] overflow-hidden shadow-2xl border border-[#0f48b5] z-[120] select-none"
     >
       {/* Glossy Blue Top User Header */}
-      <div className="xp-start-header h-14 px-2.5 flex items-center gap-2.5">
+      <div className="xp-start-header h-14 px-2.5 flex items-center gap-2.5 shrink-0">
         <div className="w-11 h-11 rounded-[4px] border-2 border-white/90 overflow-hidden shadow shrink-0 bg-[#1442A7]">
           <img
             src="/img/nor-avatar.webp"
@@ -37,10 +37,10 @@ export function XpStartMenu({
       </div>
 
       {/* Orange Accent Separator */}
-      <div className="xp-orange-hr w-full" />
+      <div className="xp-orange-hr w-full shrink-0" />
 
       {/* Two-Column Body */}
-      <div className="flex min-h-[340px] sm:min-h-[385px] bg-white">
+      <div className="flex flex-1 min-h-0 overflow-y-auto sm:min-h-[385px] bg-white">
         {/* Left White Column (Primary Portfolio & System Apps) */}
         <div className="w-[53%] bg-white p-1.5 flex flex-col gap-1">
           {leftApps.map((app) => (
@@ -94,7 +94,7 @@ export function XpStartMenu({
       </div>
 
       {/* Bottom Glossy Blue Action Bar: Log Off & Turn Off Computer */}
-      <div className="xp-start-footer h-11 px-3 flex items-center justify-end gap-4">
+      <div className="xp-start-footer h-11 px-3 flex items-center justify-end gap-4 shrink-0">
         <button
           type="button"
           onClick={onLogOff}
