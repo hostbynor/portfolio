@@ -15,7 +15,7 @@ import {
   type XpMonitorSnapshot,
 } from '../three/retroDesktopCanvas';
 import { startXpAssetPreloading } from '../utils/assetPreloader';
-import { probeBrowserPerformanceProfile } from '../utils/devicePerformance';
+import { detectPerformanceProfileFromGl } from '../utils/devicePerformance';
 import { createAdaptiveDprGovernor } from '../utils/fpsGovernor';
 import { initSoundOnFirstGesture, playSound } from '../utils/soundEngine';
 import {
@@ -82,6 +82,7 @@ export function WorkspaceCanvas({
   const [loadProgress, setLoadProgress] = useState<number>(skipInitialLoad ? 100 : 14);
   const [view, setView] = useState<WorkspaceView>(initialMonitorOpen ? 'monitor' : 'overview');
   const [phase, setPhase] = useState<'idle' | 'crossing' | 'leaving'>('idle');
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [isInteractiveHover, setIsInteractiveHover] = useState(false);
   const [hintReady, setHintReady] = useState(skipInitialLoad);
   const [userInteracted, setUserInteracted] = useState(false);
@@ -207,8 +208,28 @@ export function WorkspaceCanvas({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const autoStart = shouldSkipLoading(initialMonitorOpen);
 
-    // Probe device CPU/GPU tier cleanly (immediately releasing temporary probe WebGL context)
-    const perfProfile = probeBrowserPerformanceProfile();
+    // Create WebGLRenderer with safe fallback options so GPU/driver quirks never crash to a blank screen
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        stencil: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: false,
+          alpha: true,
+          powerPreference: 'default',
+        });
+      } catch {
+        renderer = null;
+      }
+    }
+
+    const perfProfile = detectPerformanceProfileFromGl(renderer?.getContext());
     const isSoftwareGl = perfProfile.isSoftwareGl;
     const kickXpPreload = () => {
       preloadXpDesktopChunk();
@@ -218,16 +239,26 @@ export function WorkspaceCanvas({
         tier2ChunkSize: perfProfile.tier2PreloadChunkSize,
       });
     };
+
+    // Graceful 2D Windows XP fallback when WebGL2 is unavailable (e.g. Vulkan ANGLE driver mismatch)
+    if (!renderer) {
+      setWebglUnavailable(true);
+      kickXpPreload();
+      statusRef.current = 'ready';
+      viewRef.current = 'monitor';
+      phaseRef.current = 'idle';
+      setStatus('ready');
+      setLoadProgress(100);
+      setEntryRect({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
+      setView('monitor');
+      setPhase('idle');
+      return;
+    }
+
     if (autoStart || initialMonitorOpen) {
       kickXpPreload();
     }
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      alpha: false,
-      stencil: false,
-      powerPreference: 'high-performance',
-    });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.shadowMap.enabled = true;
