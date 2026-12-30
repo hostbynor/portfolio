@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1464F0" />
+      <stop offset="100%" stop-color="#0752D6" />
+    </linearGradient>
+    <radialGradient id="screen" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#C8F6FF" />
+      <stop offset="48%" stop-color="#5CE1FF" />
+      <stop offset="100%" stop-color="#1D8CF8" />
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#073A9F" stroke-width="2" />
+  <path d="M25 41.5 H39 L41.5 47 H22.5 Z" fill="#D4CFC2" stroke="#073A9F" stroke-width="2.5" stroke-linejoin="round" />
+  <rect x="17" y="47" width="30" height="5.5" rx="2.75" fill="#E9E5D9" stroke="#073A9F" stroke-width="2.5" />
+  <rect x="11" y="11" width="42" height="31" rx="5.5" fill="#E9E5D9" stroke="#073A9F" stroke-width="2.5" />
+  <rect x="16" y="15.5" width="32" height="20.5" rx="3" fill="url(#screen)" stroke="#073A9F" stroke-width="2.2" />
+  <path d="M18.8 20.5 C18.8 18.8 20 18 21.8 18 H32.5 L23.5 27 H18.8 Z" fill="#FFFFFF" opacity="0.38" />
+  <rect x="17" y="38.1" width="6.5" height="1.8" rx="0.9" fill="#073A9F" opacity="0.5" />
+  <circle cx="45.5" cy="39" r="1.7" fill="#4ADE80" stroke="#073A9F" stroke-width="0.9" />
+</svg>
