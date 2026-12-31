@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Lang } from '../../data/portfolioData';
+import { XP_I18N } from '../xpData';
 import { evaluateTerminalCommand, TERMINAL_COMMANDS } from '../xpLogic';
 
 interface TerminalAppProps {
@@ -11,15 +12,29 @@ interface TerminalAppProps {
 interface HistoryRow {
   command?: string;
   output: string;
+  isWelcome?: boolean;
+}
+
+function createWelcomeRow(lang: Lang): HistoryRow {
+  return {
+    isWelcome: true,
+    output: `${XP_I18N[lang].termWelcome}\n${XP_I18N[lang].termHint}`,
+  };
 }
 
 export function TerminalApp({ lang, onLogOff, onClose }: TerminalAppProps) {
-  const [rows, setRows] = useState<HistoryRow[]>([]);
+  const [rows, setRows] = useState<HistoryRow[]>(() => [createWelcomeRow(lang)]);
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setRows((prev) =>
+      prev.map((row) => (row.isWelcome ? createWelcomeRow(lang) : row)),
+    );
+  }, [lang]);
 
   useEffect(() => {
     if (scrollRef.current) {

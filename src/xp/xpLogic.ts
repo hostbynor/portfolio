@@ -262,8 +262,9 @@ export function evaluateTerminalCommand(
   rawCommand: string,
   lang: Lang,
 ): TerminalExecResult {
-  const cmd = rawCommand.trim();
-  if (!cmd) return { output: '' };
+  const trimmed = rawCommand.trim();
+  if (!trimmed) return { output: '' };
+  const cmd = trimmed.toLowerCase();
 
   switch (cmd) {
     case 'help':
@@ -287,7 +288,7 @@ export function evaluateTerminalCommand(
         output:
           'OS: Windows XP CRT Emulation (Arch Linux / K3s Host Bridge)\nHost: hostbynor-k3s-node01 (hostbynor.id.vn)\nEdge: Cloudflare Zero Trust Tunnel + Traefik Ingress\nGitOps: ArgoCD App-of-Apps + Kustomize + SealedSecrets\nIdentity: Authentik OIDC SSO (auth.hostbynor.id.vn)',
       };
-    case 'Get-Disk':
+    case 'get-disk':
       return {
         output:
           'NAME        MAJ:MIN  RM  SIZE    RO  TYPE  MOUNTPOINTS\nnvme0n1     259:0    0   512.0G  0   disk\n├─nvme0n1p1 259:1    0   512M    0   part  /boot/efi\n├─nvme0n1p2 259:2    0   180.0G  0   part  /\n└─nvme0n1p3 259:3    0   331.5G  0   part  /var/lib/rancher/k3s',
@@ -317,8 +318,8 @@ export function evaluateTerminalCommand(
       return {
         output:
           lang === 'vi'
-            ? `'${cmd}': Không tìm thấy lệnh. Gõ "help" để xem danh sách.`
-            : `'${cmd}' is not recognized as an internal or external command. Type "help".`,
+            ? `'${trimmed}': Không tìm thấy lệnh. Gõ "help" để xem danh sách.`
+            : `'${trimmed}' is not recognized as an internal or external command. Type "help".`,
       };
   }
 }
