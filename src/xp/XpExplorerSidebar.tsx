@@ -263,7 +263,7 @@ export function XpExplorerSidebar({
                 ) : (
                   <div
                     key={sIdx}
-                    className="flex items-center gap-1.5 text-[#0C327D] hover:underline hover:text-[#1d4ed8] leading-tight"
+                    className="flex items-center gap-1.5 text-[#0C327D] leading-tight"
                   >
                     <img src={sub.icon} alt="" className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{sub.label[lang]}</span>

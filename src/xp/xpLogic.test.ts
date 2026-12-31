@@ -127,6 +127,11 @@ test('terminal commands support EN and VI, HostByNor identity, and sudo rm -rf /
 
   const clr = evaluateTerminalCommand('clear', 'en');
   assert.equal(clr.clear, true);
+
+  assert.match(evaluateTerminalCommand('HELP', 'en').output, /Available commands/);
+  assert.match(evaluateTerminalCommand('get-disk', 'en').output, /nvme0n1/);
+  assert.match(evaluateTerminalCommand('GET-DISK', 'en').output, /nvme0n1/);
+  assert.equal(evaluateTerminalCommand('SUDO RM -RF /', 'en').triggerRestart, true);
 });
 
 test('email validation, mailto builder, and duration formatting work cleanly', () => {
